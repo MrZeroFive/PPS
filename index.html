@@ -37,13 +37,13 @@ const APP_CONFIG = {
   footerText: "Rahim's Tools",                 // small text at the bottom of the home screen
 
   // ---------- Social buttons (top-left of the home header) ----------
-  // WhatsApp: write the number like 03400968477 (or 923400968477). Facebook/TikTok: paste the page link.
+  // WhatsApp: write the number like 03078518073 (or 923078518073). Facebook/TikTok: paste the page link.
   // Leave "" to hide that button.
   // The three icons take turns in ONE spot: WhatsApp -> TikTok -> Facebook -> repeat.
   // showSeconds = how long each icon stays before the next one appears.
   social: {
     showSeconds: 3,
-    whatsapp: "03400968477",
+    whatsapp: "03078518073",
     facebook: "https://www.facebook.com/share/16Q3RsPX2Zx/",
     tiktok:   "https://www.tiktok.com/@ppsbalambat?_r=1&_t=ZN-9AEX3UTUQHm"
   },
@@ -4330,7 +4330,7 @@ html body.view-section{padding-bottom:78px !important}
       <input id="att-master" type="text" placeholder="Enter Class Teacher name" autocomplete="off">
 
       <div class="att-buttons">
-        <button class="stamp female" type="button" onclick="attSendWhatsApp('03400968477')">FEMALE</button>
+        <button class="stamp female" type="button" onclick="attSendWhatsApp('03078518073')">FEMALE</button>
         <button class="stamp male" type="button" onclick="attSendWhatsApp('03099795054')">MALE</button>
       </div>
 
@@ -7771,7 +7771,7 @@ document.addEventListener('click', function(e){
 (function(){
   var cfg = APP_CONFIG;
 
-  /* Turn "03400968477" into a WhatsApp link (Pakistan numbers start 0 -> 92) */
+  /* Turn "03078518073" into a WhatsApp link (Pakistan numbers start 0 -> 92) */
   function waLink(num){
     var d = String(num || "").replace(/\D/g, "");
     if(!d) return "";
