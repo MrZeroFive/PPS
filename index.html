@@ -7983,26 +7983,27 @@ document.addEventListener('click', function(e){
 const H = id => document.getElementById('hd-' + id);
 
 // Class list (fixed, in the order given)
-const CLASSES = ['10th','9th','8th-A','8th-B','7th','6th-A','6th-B','5th','4th','3rd','2nd','1st','Kindergarten','Nursery','PlayGroup-A','PlayGroup-B'];
+const CLASSES = ['10th','9th Seniors','9th-A Juniors','9th-B Juniors','8th','7th-A','7th-B','6th','5th','4th','3rd','2nd','1st','Kindergarten','Nursery-A','Nursery-B','PlayGroup']; 
 
 // Subjects for each class
 const BASIC = ['English','Urdu','Mathematics','Nazira Quran'];
 const SUBJECTS = {
-  'PlayGroup-A': BASIC,
-  'PlayGroup-B': BASIC,
-  'Nursery': BASIC,
+  'PlayGroup': BASIC,
+  'Nursery-A': BASIC,
+  'Nursery-B': BASIC,
   'Kindergarten': BASIC,
   '1st': [...BASIC, 'General Knowledge', 'Computer', 'Islamyat'],
   '2nd': [...BASIC, 'Computer', 'Islamyat'],
   '3rd': [...BASIC, 'Computer', 'Islamyat', 'General Knowledge'],
   '4th': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
   '5th': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
-  '6th-A': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
-  '6th-B': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
-  '7th': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
-  '8th-A': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
-  '8th-B': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
-  '9th':   ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '6th': [...BASIC, 'Computer', 'Islamyat', 'General Science'],
+  '7th-A': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '7th-B': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '8th':   ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '9th Seniors':   ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '9th-A Juniors': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
+  '9th-B Juniors': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
   '10th':  ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies']
 };
 
@@ -8011,7 +8012,7 @@ const SUBJECTS = {
 const THEME_MAROON = { main: '#7a1f2b', light: '#fbeef0', bgTop: '#fbe9ec', bgBot: '#efc9d0' };
 const THEME_GREEN  = { main: '#1e6b3c', light: '#eef8f1', bgTop: '#eefaf2', bgBot: '#c9ebd5' };
 const THEME_PINK   = { main: '#b0175a', light: '#fdeef5', bgTop: '#fdf0f7', bgBot: '#f7c9de' };
-const MAROON_CLASSES = ['PlayGroup-A','PlayGroup-B','Nursery','Kindergarten','1st','2nd'];
+const MAROON_CLASSES = ['PlayGroup','Nursery-A','Nursery-B','Kindergarten','1st','2nd'];
 function themeFor(cls){
   if (cls === '8th-B') return THEME_PINK;
   if (MAROON_CLASSES.includes(cls)) return THEME_MAROON;
