@@ -73,8 +73,8 @@ const APP_CONFIG = {
   // ---------- Marks Sheet ----------
   marks: {
     passPercent: 33,   // default passing marks in percent
-    classes:  ["PG-A","PG-B","NURSERY","KINDERGARTEN","1ST","2ND","3RD","4TH","5TH",
-               "6TH-A","6TH-B","7TH","8TH-A","8TH-B","9TH","10TH"],
+    classes:  ["PG","NURSERY-A","NURSERY-B","KINDERGARTEN","1ST","2ND","3RD","4TH","5TH",
+               "6TH","7TH-A","7TH-B","8TH-A","8TH-B", "9TH-B JUNIORS","9TH-A JUNIORS","9TH SENIORS","10TH"],
     subjects: ["Urdu","English","Math","Science","Islamiat","Social Studies","Pak Studies",
                "General Knowledge","Computer","Drawing","Nazra","Physics","Chemistry","Biology"]
   },
@@ -4390,21 +4390,22 @@ html body.view-section{padding-bottom:78px !important}
           <span class="lbl">Class Name</span>
           <select id="att-className">
             <option value="" disabled selected>Select class</option>
-            <option value="PG A">PG A</option>
-            <option value="PG B">PG B</option>
-            <option value="NURSERY">NURSERY</option>
-            <option value="KG">KG</option>
+            <option value="PG">PG</option>
+            <option value="NURSERY-A">NURSERY-A</option>
+            <option value="NURSERY-B">NURSERY-B</option>
+            <option value="KINDERGARTEN">KINDERGARTEN</option>
             <option value="1ST">1ST</option>
             <option value="2ND">2ND</option>
             <option value="3RD">3RD</option>
             <option value="4TH">4TH</option>
             <option value="5TH">5TH</option>
-            <option value="6TH-A">6TH-A</option>
-            <option value="6TH-B">6TH-B</option>
-            <option value="7TH">7TH</option>
-            <option value="8TH-A">8TH-A</option>
-            <option value="8TH-B">8TH-B</option>
-            <option value="9TH">9TH</option>
+            <option value="6TH">6TH</option>
+            <option value="7TH-A">7TH-A</option>
+            <option value="7TH-B">7TH-B</option>
+            <option value="8TH">8TH</option>
+            <option value="9TH SENIORS">9TH SENIORS</option>
+            <option value="9TH-A JUNIORS">9TH-A JUNIORS</option>
+            <option value="9TH-B JUNIORS">9TH-B JUNIORS</option>
             <option value="10TH">10TH</option>
           </select>
           <div class="field-error" id="att-classNameError"></div>
@@ -4651,21 +4652,22 @@ html body.view-section{padding-bottom:78px !important}
           <label class="hw-lab" for="hw-class">Class</label>
           <select id="hw-class" required>
             <option value="" selected disabled>Select class</option>
-            <option>Play Group A</option>
-            <option>Play Group B</option>
-            <option>Nursery</option>
+            <option>Play Group</option>
+            <option>Nursery-A</option>
+            <option>Nursery-B</option>
             <option>Kindergarten</option>
             <option>1st</option>
             <option>2nd</option>
             <option>3rd</option>
             <option>4th</option>
             <option>5th</option>
-            <option>6th-A</option>
-            <option>6th-B</option>
-            <option>7th</option>
-            <option>8th-A</option>
-            <option>8th-B</option>
-            <option>9th</option>
+            <option>6th</option>
+            <option>7th-A</option>
+            <option>7th-B</option>
+            <option>8th</option>
+            <option>9th Seniors</option>
+            <option>9th-A Juniors</option>
+            <option>9th-B Juniors</option>
             <option>10th</option>
           </select>
         </div>
@@ -4788,21 +4790,22 @@ html body.view-section{padding-bottom:78px !important}
   <div class="lbl"><label for="reg-cls">Class</label>
   </div><select id="reg-cls">
   <option value="">Select class</option>
-  <option>PG-A</option>
-  <option>PG-B</option>
-  <option>NURSERY</option>
+  <option>PG</option>
+  <option>NURSERY-A</option>
+  <option>NURSERY-B</option>
   <option>KINDERGARTEN</option>
   <option>1ST</option>
   <option>2ND</option>
   <option>3RD</option>
   <option>4TH</option>
   <option>5TH</option>
-  <option>6TH-A</option>
-  <option>6TH-B</option>
-  <option>7TH</option>
-  <option>8TH-A</option>
-  <option>8TH-B</option>
-  <option>9TH</option>
+  <option>6TH</option>
+  <option>7TH-A</option>
+  <option>7TH-B</option>
+  <option>8TH</option>
+  <option>9TH-Seniors</option>
+  <option>9TH-A-Junior</option>
+  <option>9TH-B-Junior</option>
   <option>10TH</option></select>
   </div>
     <div class="row"><div class="lbl"><label for="reg-start">Students at start</label><button type="button" class="i" data-i="start" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-start" inputmode="numeric" placeholder="0"></div>
