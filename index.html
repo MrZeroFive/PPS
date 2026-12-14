@@ -1863,6 +1863,17 @@ html[data-theme="gold"] #tab-hwdiary{--h-v1:#eebd45; --h-v2:#c4900f}
 #reg-pv .bar{display:flex; gap:10px}
 #reg-pv .bar button{padding:12px 22px; font-weight:800; border-radius:999px; border:0; font-size:.8rem; font-family:inherit; cursor:pointer; background:#fff; color:#14202b}
 #reg-pv .bar .go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
+#mk-pv{position:fixed; inset:0; z-index:5200; background:rgba(10,20,30,.78); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px}
+#mk-pv.on{display:flex}
+#mk-pv img{max-width:94vw; max-height:76vh; border-radius:12px; background:#fff; overflow:auto}
+#mk-pv .bar{display:flex; gap:10px}
+#mk-pv .bar button{padding:12px 26px; font-weight:800; border-radius:999px; border:0; font-size:.85rem; font-family:inherit; cursor:pointer; background:#fff; color:#14202b}
+#mk-pv .bar .go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
+/* fee reminder month selector */
+.fm-sel{appearance:none; -webkit-appearance:none; -moz-appearance:none; width:100%; padding:14px 40px 14px 18px; border:1px solid var(--pill-border,#e6e9ed); border-radius:16px; font-size:15.5px; outline:none; font-family:inherit; font-weight:700; color:var(--ink); cursor:pointer;
+  background:#f3f4f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314202b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 16px center/14px; box-shadow:inset 0 1px 3px rgba(16,40,60,.06)}
+.fm-sel:focus{background-color:#fff; box-shadow:0 0 0 3px rgba(255,138,42,.28)}
+.fm-sel option{color:#0c2b22; background:#fdfdf5}
 
 /* ---------- THEME SWITCH (Default / Black / Golden) — sits inside the header ---------- */
 .themebtn{position:absolute; top:10px; right:10px; z-index:7; width:38px; height:38px; padding:0; display:inline-flex; align-items:center; justify-content:center;
@@ -4471,19 +4482,19 @@ html body.view-section{padding-bottom:78px !important}
         <div class="fee-dropdown-panel">
           <div class="check-row" id="fr-row-monthly">
             <label><input type="checkbox" id="fr-chk-monthly"> Monthly Fee</label>
-            <input class="amt" type="number" inputmode="numeric" placeholder="Rs." id="fr-amt-monthly">
+            <input class="amt" type="text" inputmode="text" placeholder="Rs." id="fr-amt-monthly">
           </div>
           <div class="check-row" id="fr-row-admission">
             <label><input type="checkbox" id="fr-chk-admission"> Admission Fee</label>
-            <input class="amt" type="number" inputmode="numeric" placeholder="Rs." id="fr-amt-admission">
+            <input class="amt" type="text" inputmode="text" placeholder="Rs." id="fr-amt-admission">
           </div>
           <div class="check-row" id="fr-row-promotion">
             <label><input type="checkbox" id="fr-chk-promotion"> Promotion Fee</label>
-            <input class="amt" type="number" inputmode="numeric" placeholder="Rs." id="fr-amt-promotion">
+            <input class="amt" type="text" inputmode="text" placeholder="Rs." id="fr-amt-promotion">
           </div>
           <div class="check-row" id="fr-row-exam">
             <label><input type="checkbox" id="fr-chk-exam"> Exam Fee</label>
-            <input class="amt" type="number" inputmode="numeric" placeholder="Rs." id="fr-amt-exam">
+            <input class="amt" type="text" inputmode="text" placeholder="Rs." id="fr-amt-exam">
           </div>
         </div>
       </div>
@@ -4491,7 +4502,7 @@ html body.view-section{padding-bottom:78px !important}
         <div class="field" id="fr-periodField" style="display:none;">
           <span class="lbl">Month</span><input id="fr-period" inputmode="text" placeholder="e.g. August 2026">
         </div>
-        <div class="field"><span class="lbl">Arrears (بقایا جات)</span><input type="number" inputmode="numeric" placeholder="0" id="fr-arrears"></div>
+        <div class="field"><span class="lbl">Arrears (بقایا جات)</span><input type="text" inputmode="text" placeholder="0" id="fr-arrears"></div>
       </div>
 
       <div class="total-box"><span>Total</span><span class="amount" id="fr-formTotal">Rs. 0</span></div>
@@ -4499,7 +4510,7 @@ html body.view-section{padding-bottom:78px !important}
 
     <div class="card no-print">
       <div class="section-title">Contact</div>
-      <div class="field"><span class="lbl">Guardian WhatsApp number</span><input id="fr-guardianPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="03xx-xxxxxxx"></div>
+      <div class="field"><span class="lbl">Guardian WhatsApp number</span><input id="fr-guardianPhone" type="text" inputmode="text" autocomplete="off" placeholder="03xx-xxxxxxx"></div>
 
       <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
         <button class="btn btn-wa" id="fr-btnWhatsapp">WhatsApp</button>
@@ -4588,13 +4599,23 @@ html body.view-section{padding-bottom:78px !important}
 
     <div class="card">
       <div class="section-title">Fee Details</div>
-      <div class="actions-row">
-        <div class="field"><span class="lbl">Previous Fee</span><input id="fm-previous" type="number" min="0" inputmode="numeric" placeholder="Enter amount"></div>
-        <div class="field"><span class="lbl">Current Fee</span><input id="fm-current" type="number" min="0" inputmode="numeric" placeholder="Enter amount"></div>
+      <div class="field"><span class="lbl">Month option</span>
+        <select id="fm-monthMode" class="fm-sel">
+          <option value="single">One month</option>
+          <option value="range">From month - To month</option>
+        </select>
+      </div>
+      <div class="actions-row att-datecls" id="fm-monthRow" style="grid-template-columns:1fr">
+        <div class="field"><span class="lbl" id="fm-lblFrom">Month</span><select id="fm-monthFrom" class="fm-sel"></select></div>
+        <div class="field" id="fm-toBox" style="display:none"><span class="lbl">To month</span><select id="fm-monthTo" class="fm-sel"></select></div>
       </div>
       <div class="actions-row">
-        <div class="field"><span class="lbl">Promotion Fee</span><input id="fm-promotion" type="number" min="0" inputmode="numeric" placeholder="Enter amount"></div>
-        <div class="field"><span class="lbl">Admission Fee</span><input id="fm-admission" type="number" min="0" inputmode="numeric" placeholder="Enter amount"></div>
+        <div class="field"><span class="lbl">Previous Fee</span><input id="fm-previous" type="text" min="0" inputmode="text" placeholder="Enter amount"></div>
+        <div class="field"><span class="lbl">Current Fee</span><input id="fm-current" type="text" min="0" inputmode="text" placeholder="Enter amount"></div>
+      </div>
+      <div class="actions-row">
+        <div class="field"><span class="lbl">Promotion Fee</span><input id="fm-promotion" type="text" min="0" inputmode="text" placeholder="Enter amount"></div>
+        <div class="field"><span class="lbl">Admission Fee</span><input id="fm-admission" type="text" min="0" inputmode="text" placeholder="Enter amount"></div>
       </div>
 
       <div class="total-payable"><span>Total Payable</span><strong id="fm-total">Rs. 0</strong></div>
@@ -4602,7 +4623,7 @@ html body.view-section{padding-bottom:78px !important}
 
     <div class="card">
       <div class="section-title">Contact</div>
-      <div class="field"><span class="lbl">WhatsApp / Mobile Number</span><input id="fm-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="03XXXXXXXXX"></div>
+      <div class="field"><span class="lbl">WhatsApp / Mobile Number</span><input id="fm-phone" type="text" inputmode="text" autocomplete="off" placeholder="03XXXXXXXXX"></div>
 
       <div class="fm-buttons">
         <button class="btn btn-wa" onclick="fmSendWhatsApp()">WhatsApp</button>
@@ -4754,7 +4775,7 @@ html body.view-section{padding-bottom:78px !important}
       <div class="section-title">Parents Information</div>
       <div class="actions-row">
         <div class="field"><span class="lbl">Father Name</span><input type="text" id="ad-father" placeholder="Father's name"></div>
-        <div class="field"><span class="lbl">Contact</span><input type="tel" id="ad-contact" inputmode="tel" autocomplete="off" placeholder="Contact number"></div>
+        <div class="field"><span class="lbl">Contact</span><input type="text" id="ad-contact" inputmode="text" autocomplete="off" placeholder="Contact number"></div>
       </div>
     </div>
 
@@ -4763,7 +4784,7 @@ html body.view-section{padding-bottom:78px !important}
       <div class="adm-row3">
         <div><p class="lbl-sm">School Name</p><input type="text" id="ad-school1" placeholder="e.g. ABC Public School"></div>
         <div><p class="lbl-sm">Class</p><input type="text" id="ad-class1" inputmode="text" placeholder="e.g. 5th"></div>
-        <div><p class="lbl-sm">Year</p><input type="text" id="ad-year1" inputmode="numeric" maxlength="4" placeholder="e.g. 2025"></div>
+        <div><p class="lbl-sm">Year</p><input type="text" id="ad-year1" inputmode="text" maxlength="4" placeholder="e.g. 2025"></div>
       </div>
     </div>
 
@@ -4808,15 +4829,15 @@ html body.view-section{padding-bottom:78px !important}
   <option>9TH-B-Junior</option>
   <option>10TH</option></select>
   </div>
-    <div class="row"><div class="lbl"><label for="reg-start">Students at start</label><button type="button" class="i" data-i="start" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-start" inputmode="numeric" placeholder="0"></div>
+    <div class="row"><div class="lbl"><label for="reg-start">Students at start</label><button type="button" class="i" data-i="start" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-start" inputmode="text" placeholder="0"></div>
     <div class="info" id="reg-info-start" dir="rtl" lang="ur" hidden>مہینے کے شروع میں کلاس میں جتنے طلبہ موجود تھے، ان کی کل تعداد یہاں لکھیں۔ یہ تعداد ٹیچر خود لکھے گا۔<br>مثال: مہینے کے پہلے دن 40 بچے تھے تو 40 لکھیں۔</div>
-    <div class="row"><div class="lbl"><label for="reg-struck">Struck off</label><button type="button" class="i" data-i="struck" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-struck" inputmode="numeric" placeholder="0"></div>
+    <div class="row"><div class="lbl"><label for="reg-struck">Struck off</label><button type="button" class="i" data-i="struck" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-struck" inputmode="text" placeholder="0"></div>
     <div class="info" id="reg-info-struck" dir="rtl" lang="ur" hidden>اس مہینے میں جن طلبہ کے نام رجسٹر سے خارج (Struck Off) ہوئے، ان کی تعداد لکھیں۔<br>مثال: 2 بچوں کے نام خارج ہوئے تو 2 لکھیں۔ کوئی نہیں ہوا تو خالی چھوڑ دیں یا 0 لکھیں۔</div>
-    <div class="row"><div class="lbl"><label for="reg-admit">Admitted</label><button type="button" class="i" data-i="admit" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-admit" inputmode="numeric" placeholder="0"></div>
+    <div class="row"><div class="lbl"><label for="reg-admit">Admitted</label><button type="button" class="i" data-i="admit" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-admit" inputmode="text" placeholder="0"></div>
     <div class="info" id="reg-info-admit" dir="rtl" lang="ur" hidden>اس مہینے میں جتنے نئے طلبہ داخل ہوئے، ان کی تعداد لکھیں۔<br>مثال: 3 نئے بچے داخل ہوئے تو 3 لکھیں۔</div>
-    <div class="row"><div class="lbl"><label for="reg-days">Working days</label><button type="button" class="i" data-i="days" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-days" inputmode="numeric" placeholder="0"></div>
+    <div class="row"><div class="lbl"><label for="reg-days">Working days</label><button type="button" class="i" data-i="days" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-days" inputmode="text" placeholder="0"></div>
     <div class="info" id="reg-info-days" dir="rtl" lang="ur" hidden>اس مہینے میں اسکول جتنے دن کھلا (جتنے دن تدریس ہوئی)، وہ دن یہاں لکھیں۔ چھٹیاں شامل نہیں ہوتیں۔<br>مثال: اسکول 24 دن کھلا تو 24 لکھیں۔ کسی بھی بچے کی حاضری ان دنوں سے زیادہ نہیں ہو سکتی۔</div>
-    <div class="row wide"><div class="lbl"><label for="reg-prev">Previous timing</label><button type="button" class="i" data-i="prev" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-prev" inputmode="numeric" placeholder="0"></div>
+    <div class="row wide"><div class="lbl"><label for="reg-prev">Previous timing</label><button type="button" class="i" data-i="prev" aria-expanded="false" aria-label="Info">i</button></div><input type="text" id="reg-prev" inputmode="text" placeholder="0"></div>
     <div class="info" id="reg-info-prev" dir="rtl" lang="ur" hidden>اس تعلیمی سال میں پچھلے تمام مہینوں کی اسکول ٹائمنگ کا کل جمع یہاں لکھیں۔ پہلے مہینے میں خالی چھوڑ دیں۔<br>مثال: پچھلے تین مہینوں کی ٹائمنگ 48، 50 اور 46 تھی تو 144 لکھیں۔</div>
     </div>
     <p class="err" id="reg-rollErr"></p>
@@ -4939,8 +4960,8 @@ html body.view-section{padding-bottom:78px !important}
         <div id="subOtherBox" class="hidden"><input id="subOther" placeholder="Type subject name" aria-label="Type subject name" autocomplete="off"></div>
       </div>
       <!-- Row 3 -->
-      <div><label for="total">Total marks</label><input id="total" type="number" min="1" inputmode="decimal" value="100"></div>
-      <div><label for="passing">Passing marks</label><input id="passing" type="number" min="0" inputmode="decimal" value="33"></div>
+      <div><label for="total">Total marks</label><input id="total" type="text" min="1" inputmode="text" value="100"></div>
+      <div><label for="passing">Passing marks</label><input id="passing" type="text" min="0" inputmode="text" value="33"></div>
     </div>
   </section>
 
@@ -4949,10 +4970,10 @@ html body.view-section{padding-bottom:78px !important}
     <h2><span class="step">Add students</span></h2>
     <div id="addFormBox">
       <div class="row2">
-        <div><label for="sroll">Roll no.</label><input id="sroll" type="number" min="1" step="1" inputmode="numeric" placeholder="Roll no."></div>
+        <div><label for="sroll">Roll no.</label><input id="sroll" type="text" min="1" step="1" inputmode="text" placeholder="Roll no."></div>
         <div><label for="sname">Student name</label><input id="sname" placeholder="Name" autocomplete="off"></div>
       </div>
-      <div class="mt12"><label for="smarks">Marks obtained</label><input id="smarks" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Marks"></div>
+      <div class="mt12"><label for="smarks">Marks obtained</label><input id="smarks" type="text" min="0" step="0.5" inputmode="text" placeholder="Marks"></div>
       <div class="mt12">
         <div class="lbl">Status</div>
         <div class="seg" role="radiogroup" aria-label="Student status">
@@ -4965,7 +4986,7 @@ html body.view-section{padding-bottom:78px !important}
     </div>
     <p class="hint hidden" id="clsHint">A class is selected — add roll no., name, father name and marks directly in the student list below.</p>
     <div class="actions3">
-      <button class="btn-green" id="waAll">WhatsApp List</button>
+      <button class="btn-green" id="waAll">Share Picture</button>
       <button class="btn-sun" id="pdfBtn">Save PDF</button>
       <button class="btn-red" id="clearBtn">Clear all</button>
     </div>
@@ -5850,10 +5871,34 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     const total=feeIds.reduce((s,id)=>s+amount(id),0);
     document.getElementById("fm-total").textContent="Rs. "+fmt(total);
   }
+  /* ---- months: one month, or from one month to another ---- */
+  const MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTHS_UR=["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"];
+  const monthMode=document.getElementById("fm-monthMode"), monthFrom=document.getElementById("fm-monthFrom"), monthTo=document.getElementById("fm-monthTo");
+  [monthFrom,monthTo].forEach((sel,k)=>{
+    sel.innerHTML='<option value="">'+(k?"Select to month":"Select month")+'</option>'+MONTHS_EN.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");
+  });
+  function syncMonthMode(){
+    const range=monthMode.value==="range";
+    document.getElementById("fm-toBox").style.display=range?"":"none";
+    document.getElementById("fm-monthRow").style.gridTemplateColumns=range?"1fr 1fr":"1fr";
+    document.getElementById("fm-lblFrom").textContent=range?"From month":"Month";
+  }
+  monthMode.addEventListener("change",syncMonthMode);
+  function monthText(){
+    const a=monthFrom.value, b=monthTo.value;
+    if(monthMode.value==="range"){
+      if(a!==""&&b!==""&&a!==b)return MONTHS_UR[+a]+" سے "+MONTHS_UR[+b]+" تک";
+      if(a!=="")return MONTHS_UR[+a];
+      if(b!=="")return MONTHS_UR[+b];
+      return "";
+    }
+    return a!==""?MONTHS_UR[+a]:"";
+  }
   function buildMessage(whatsapp=false){
     const student=val("fm-student")||"[Student Name]", cls=val("fm-className")||"[Class]";
     const previous=amount("fm-previous"),current=amount("fm-current"),promotion=amount("fm-promotion"),admission=amount("fm-admission");
-    const total=previous+current+promotion+admission, rows=[];
+    const total=previous+current+promotion+admission, rows=[], mText=monthText();
     if(previous)rows.push(["پچھلے بقایا جات",previous]);
     if(current)rows.push(["موجودہ فیس",current]);
     if(promotion)rows.push(["پروموشن فیس",promotion]);
@@ -5865,7 +5910,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
 امید ہے کہ آپ خیریت و عافیت سے ہوں گے۔ اللہ تعالیٰ آپ کو اور آپ کے اہلِ خانہ کو ہمیشہ خوش و سلامت رکھے۔
 
 آپ کو مؤدبانہ اطلاع دی جاتی ہے کہ آپ کے بچے ${B(student)}، جماعت ${B(cls)} کی فیس کے سلسلے میں درج ذیل رقم واجب الادا ہے:
-
+${mText?"\n"+B("ماہ: "+mText)+"\n":""}
 ${rows.map(([l,n])=>B(l+": "+fmt(n)+" روپے")).join("\n")}
 ${B("کل واجب الادا رقم: "+fmt(total)+" روپے")}
 
@@ -5881,7 +5926,7 @@ ${B("پنجکوڑہ پبلک ہائی سکول")}`;
 امید ہے کہ آپ خیریت و عافیت سے ہوں گے۔ اللہ تعالیٰ آپ کو اور آپ کے اہلِ خانہ کو ہمیشہ خوش و سلامت رکھے۔
 
 آپ کو مؤدبانہ اطلاع دی جاتی ہے کہ آپ کے بچے ${student}، جماعت ${cls} کی فیس کے سلسلے میں درج ذیل رقم واجب الادا ہے:
-
+${mText?"\nماہ: "+mText+"\n":""}
 ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
 کل واجب الادا رقم: ${fmt(total)} روپے
 
@@ -5906,6 +5951,7 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
   }
   function resetForm(){
     fields.forEach(id=>document.getElementById(id).value="");
+    monthMode.value="single";monthFrom.value="";monthTo.value="";syncMonthMode();
     updateTotal();document.getElementById("fm-previewBox").classList.remove("show");
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -7110,12 +7156,12 @@ showHome();
         }
         var s = x.s, ok = passed(s.marks), aw = away(s);
         var done = aw || (s.marks && s.marks > 0);
-        var rollCell = '<td class="roll"><input type="number" inputmode="numeric" class="roll-input" data-roll="'+s.roll+'" value="'+s.roll+'" min="1" step="1"></td>';
+        var rollCell = '<td class="roll"><input type="text" inputmode="text" class="roll-input" data-roll="'+s.roll+'" value="'+s.roll+'" min="1" step="1"></td>';
         var nameCell = '<td class="name"><input type="text" class="name-input" data-roll="'+s.roll+'" value="'+esc(s.name)+'" placeholder="Name" style="width:100%"></td>';
         var fatherCell = '<td class="name"><input type="text" class="father-input" data-roll="'+s.roll+'" value="'+esc(s.fatherName||"")+'" placeholder="Father name" style="width:100%"></td>';
         var marksCell = aw
           ? '<td class="num"></td>'
-          : '<td class="num"><input type="number" class="marks-input" data-roll="'+s.roll+'" value="'+(s.marks ? s.marks : "")+'" step="any" min="0" max="'+state.total+'" placeholder="Marks" inputmode="decimal" enterkeyhint="next"></td>';
+          : '<td class="num"><input type="text" class="marks-input" data-roll="'+s.roll+'" value="'+(s.marks ? s.marks : "")+'" step="any" min="0" max="'+state.total+'" placeholder="Marks" inputmode="text" enterkeyhint="next"></td>';
         return '<tr'+(done ? ' class="row-done"' : '')+'>'+
           rollCell+
           nameCell+
@@ -7230,7 +7276,7 @@ showHome();
           '<tbody>'+body+'</tbody>'+
         '</table></div></section>';
     }).join("");
-    $("printArea").innerHTML = pagesHtml + resultSummarySection();
+    $("printArea").innerHTML = pagesHtml;
   }
 
   /* ---------- WhatsApp text ---------- */
@@ -7518,12 +7564,8 @@ showHome();
       showFieldError($("addRowBtn"), "Add at least one student first.", {after:$("addRowBtn").parentNode, clearOn:["click"]});
     }
   }
-  $("waAll").addEventListener("click", function(){
-    if(!state.students.length){ noStudentsError(); return; }
-    openWA(listText(), "");
-  });
-  $("pdfBtn").addEventListener("click", function(){
-    if(!state.students.length){ noStudentsError(); return; }
+  /* test details must be filled before a PDF / picture is made */
+  function infoOk(){
     var first = null;
     ["school","exam","cls","subSel","subOther"].forEach(function(i){ clearFieldError($(i)); });
     function need(el, msg){ showFieldError(el, msg, {focus:false, scroll:false}); if(!first) first = el; }
@@ -7539,6 +7581,101 @@ showHome();
       first.scrollIntoView({behavior:"smooth", block:"center"});
       return;
     }
+    return true;
+  }
+
+  /* ---------- Marks picture (ONE image of the whole list) + direct Share ---------- */
+  var mkPic = null;
+  function esc2(s){ return esc(String(s==null?"":s)); }
+  function picNode(){
+    var rows = buildRows();
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;box-sizing:border-box;background:#fff;padding:28px 26px 24px;font-family:'Outfit','Segoe UI',Arial,Helvetica,sans-serif;color:#000";
+    var TD = "padding:11px 8px;font-size:18px;text-align:center;border-bottom:1px solid #c3ccd9;vertical-align:middle;word-break:break-word;background:#fff;";
+    var BG = {pass:"background:#c8efd2;color:#138a3d", fail:"background:#f7c5c5;color:#c62828", leave:"background:#ffe066;color:#6b5300", absent:"background:#ffb066;color:#7a3300"};
+    function badge(k, t){ return '<span style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:16px;font-weight:700;line-height:1.1;'+BG[k]+'">'+t+'</span>'; }
+    var body = rows.map(function(x){
+      if(x.missing){
+        return '<tr><td style="'+TD+'font-weight:700;color:#9a6b00">'+x.missing+'</td><td style="'+TD+'">&mdash;</td>'+
+               '<td colspan="4" style="'+TD+'font-style:italic;color:#9a6b00">Result not available</td></tr>';
+      }
+      var s = x.s, ok = passed(s.marks), aw = away(s);
+      return '<tr>'+
+        '<td style="'+TD+'font-weight:700;color:#9a6b00">'+s.roll+'</td>'+
+        '<td style="'+TD+'font-weight:700">'+esc2(s.name)+'</td>'+
+        '<td style="'+TD+'font-weight:700">'+esc2(s.fatherName||"")+'</td>'+
+        '<td style="'+TD+'font-weight:700">'+fmt(s.marks)+'</td>'+
+        '<td style="'+TD+'font-weight:700">'+(aw ? '&mdash;' : grade(s.marks))+'</td>'+
+        '<td style="'+TD+'">'+(aw ? badge(stOf(s), stLabel(s)) : badge(ok?"pass":"fail", ok?"Passed":"Failed"))+'</td></tr>';
+    }).join("");
+    var TH = "padding:13px 6px;font-size:19px;font-weight:700;color:#0b2e6b;text-align:center;background:#87ceeb;";
+    wrap.innerHTML =
+      '<div style="text-align:center;font-size:32px;font-weight:700;line-height:1.2;color:#0b2e6b;text-transform:uppercase">'+esc2(schoolUpper())+'</div>'+
+      '<div style="text-align:center;font-size:22px;font-weight:700;line-height:1.25;color:#138a3d;text-transform:uppercase;margin-top:5px">'+esc2(pdfLine())+'</div>'+
+      '<div style="text-align:center;font-size:15px;font-weight:700;margin:9px 0 14px;white-space:pre-wrap">'+esc2(infoLine())+'</div>'+
+      '<div style="border:2px solid #8aa0c0;border-radius:14px;overflow:hidden">'+
+        '<table style="width:100%;table-layout:fixed;border-collapse:collapse">'+
+          '<colgroup><col style="width:10%"><col style="width:26%"><col style="width:26%"><col style="width:13%"><col style="width:12%"><col style="width:13%"></colgroup>'+
+          '<thead><tr><th style="'+TH+'">Roll no.</th><th style="'+TH+'">Name</th><th style="'+TH+'">Father name</th><th style="'+TH+'">Marks</th><th style="'+TH+'">Grade</th><th style="'+TH+'">Result</th></tr></thead>'+
+          '<tbody>'+body+'</tbody>'+
+        '</table>'+
+      '</div>';
+    return wrap;
+  }
+  function picShowPreview(blob){
+    var name = (header() || "Marks").replace(/[\\\/:*?"<>|]/g, "-") + ".png";
+    if(mkPic && mkPic.url) URL.revokeObjectURL(mkPic.url);
+    mkPic = { blob: blob, name: name, url: URL.createObjectURL(blob) };
+    var pv = document.getElementById("mk-pv");
+    if(!pv){
+      pv = document.createElement("div"); pv.id = "mk-pv";
+      pv.innerHTML = '<img id="mk-pvImg" alt="Marks picture"><div class="bar"><button type="button" class="go" id="mk-pvShare">Share</button><button type="button" id="mk-pvClose">Close</button></div>';
+      document.body.appendChild(pv);
+      document.getElementById("mk-pvClose").addEventListener("click", function(){ pv.classList.remove("on"); });
+      document.getElementById("mk-pvShare").addEventListener("click", function(){
+        if(!mkPic) return;
+        var file = null;
+        try{ file = new File([mkPic.blob], mkPic.name, {type:"image/png"}); }catch(e){}
+        if(file && navigator.canShare && navigator.canShare({files:[file]})){
+          navigator.share({files:[file], title:mkPic.name}).catch(function(){});
+          return;
+        }
+        var a = document.createElement("a"); a.href = mkPic.url; a.download = mkPic.name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      });
+    }
+    document.getElementById("mk-pvImg").src = mkPic.url;
+    pv.classList.add("on");
+  }
+  function makePicture(){
+    if(typeof html2canvas === "undefined"){
+      alert("Picture tool is not ready yet. Connect to the internet once, then try again.");
+      return;
+    }
+    var btn = $("waAll"), old = btn.textContent, node = picNode();
+    document.body.appendChild(node);
+    btn.disabled = true; btn.textContent = "Please wait...";
+    function done(){ if(node.parentNode) node.parentNode.removeChild(node); btn.disabled = false; btn.textContent = old; }
+    var scale = state.students.length > 90 ? 1.5 : 2;
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    ready.then(function(){
+      return html2canvas(node, {scale:scale, backgroundColor:"#ffffff", useCORS:true});
+    }).then(function(cv){
+      cv.toBlob(function(blob){
+        done();
+        if(!blob){ alert("Could not make the picture. Please try again."); return; }
+        picShowPreview(blob);
+      }, "image/png");
+    }).catch(function(){ done(); alert("Could not make the picture. Please try again."); });
+  }
+  $("waAll").addEventListener("click", function(){
+    if(!state.students.length){ noStudentsError(); return; }
+    if(!infoOk()) return;
+    makePicture();
+  });
+  $("pdfBtn").addEventListener("click", function(){
+    if(!state.students.length){ noStudentsError(); return; }
+    if(!infoOk()) return;
     var oldTitle = document.title;
     document.title = header();               // becomes the PDF file name
     document.body.classList.add("printing-marks");
@@ -7664,7 +7801,7 @@ body.kb-open{padding-bottom:calc(60px + var(--kb, 0px)) !important}
       var cell = document.createElement('div'); cell.className = 'cell';
       var tag = document.createElement('span'); tag.textContent = i + 1;
       var inp = document.createElement('input');
-      inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 2;
+      inp.type = 'text'; inp.inputMode = 'text'; inp.maxLength = 2;
       inp.setAttribute('aria-label', 'Student ' + (i+1) + ' present days');
       inp.value = values[i] || '';
       cell.appendChild(tag); cell.appendChild(inp); grid.appendChild(cell);
