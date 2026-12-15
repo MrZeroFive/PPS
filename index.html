@@ -22,7 +22,7 @@
 -->
 <html lang="en">
 <head>
-<script>try{var __t=localStorage.getItem("pphs-theme");if(__t==="black"||__t==="gold")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("pphs-theme");if(__t==="black"||__t==="gold"||__t==="flowers")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
 
 <!-- ==========================================================================
      SETTINGS — CHANGE LINKS / NUMBERS / PASSWORDS HERE ONLY
@@ -2095,6 +2095,36 @@ html body.view-section .backbtn svg{width:24px; height:24px}
 html body.view-section .backbar{left:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 html body.view-section{padding-bottom:78px !important}
 
+/* ---------- FLOWERS THEME (pink blossoms) ---------- */
+html[data-theme="flowers"]{
+  --bg1:#fff5f9; --bg2:#fde4ee; --bg3:#f9d0e2; --card1:#fffafc; --card2:#fdeef4;
+  --pill:#fcebf3; --pill-border:#f3c3d6; --ink:#4a1830; --ink-soft:#8a5a72;
+  --orange:linear-gradient(135deg,#f48fb1 0%,#d81b60 100%); --teal:linear-gradient(135deg,#5cb98a 0%,#2a7a54 100%); --deep:linear-gradient(135deg,#a8326a 0%,#5a1f45 100%);
+  --orange-ink:#c2185b; --accent1:#e91e63;
+  --tile-shadow:0 14px 26px rgba(194,24,91,.26); --card-shadow:0 18px 40px rgba(194,24,91,.14);
+  --t-card:#fffafc; --t-card2:#fdeef4; --t-field:#fbe4ee; --t-line:#f3c3d6; --t-ink:#4a1830; --t-muted:#8a5a72; --t-orangesoft:#fde0ec; --t-ok:#e3f4e6;
+}
+html[data-theme="flowers"] body{background:linear-gradient(160deg,#fff5f9 0%,#fde4ee 60%,#f9d0e2 100%) fixed !important; color:var(--ink)}
+html[data-theme="flowers"] .grid-fx .gf-base{background:radial-gradient(80% 50% at 100% 0%,rgba(244,143,177,.28),transparent 70%), linear-gradient(160deg,#fff5f9 0%,#fde4ee 60%,#f9d0e2 100%)}
+html[data-theme="flowers"] .grid-fx .gf-faint,html[data-theme="flowers"] .grid-fx .gf-beam{display:none}
+html[data-theme="flowers"] .tile-orange .tile-ico,html[data-theme="flowers"] .tile-marks .tile-ico,html[data-theme="flowers"] .tile-register .tile-ico{color:#d81b60}
+html[data-theme="flowers"] .tile-deep .tile-ico,html[data-theme="flowers"] .tile-teal .tile-ico{color:#a8326a}
+html[data-theme="flowers"] .backbtn{background:#fff5f9; color:#6b1d45; box-shadow:0 8px 20px rgba(194,24,91,.25)}
+html[data-theme="flowers"] #tab-register{--r-v1:#f48fb1; --r-v2:#d81b60}
+html[data-theme="flowers"] #tab-hwdiary{--h-v1:#f48fb1; --h-v2:#d81b60}
+html[data-theme="flowers"] #tab-marks{--orange:#ee6a9a; --orange-2:#d81b60; --teal:#d65a8c; --teal-2:#a8326a; --lblue:#fbd3e3; --navy:#7a1f4b}
+html[data-theme="flowers"] #tab-register .pics .rbtn,html[data-theme="flowers"] #tab-register .card h2{box-shadow:0 8px 16px rgba(194,24,91,.28)}
+html[data-theme="flowers"] .fm-sel{background-color:#fbe4ee}
+
+/* rotating flowers: petals spin around the centre, leaves spin the other way */
+.fl-layer{position:absolute; inset:0; display:none; overflow:hidden}
+html[data-theme="flowers"] .fl-layer{display:block}
+.fl{position:absolute; width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity:.62}
+.fl svg{position:absolute; inset:0; width:100%; height:100%; will-change:transform; animation:flSpin var(--d) linear infinite; animation-direction:var(--dir)}
+.fl svg.lv{animation-duration:calc(var(--d) * 1.6); animation-direction:var(--rdir)}
+@keyframes flSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fl svg{animation:none}}
+@media print{.fl-layer{display:none !important}}
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
   html[data-theme],html[data-theme] body{background:#fff !important; color:#000}
@@ -8051,21 +8081,64 @@ document.addEventListener('click', function(e){
 
 </script>
 <script>
-/* Theme switch: Default -> Black -> Golden, remembered in localStorage */
+/* Theme switch: Default -> Black -> Golden -> Flowers, remembered in localStorage.
+   The theme also changes BY ITSELF every 4 hours (tapping the theme button restarts the 4-hour timer). */
 (function(){
-  var KEY="pphs-theme", ORDER=["default","black","gold"], NAMES={"default":"Default","black":"Black","gold":"Golden"};
-  function current(){ var t=document.documentElement.getAttribute("data-theme"); return (t==="black"||t==="gold")?t:"default"; }
+  var KEY="pphs-theme", TKEY="pphs-theme-t", EVERY=4*60*60*1000;
+  var ORDER=["default","black","gold","flowers"], NAMES={"default":"Default","black":"Black","gold":"Golden","flowers":"Flowers"};
+  function current(){ var t=document.documentElement.getAttribute("data-theme"); return (t==="black"||t==="gold"||t==="flowers")?t:"default"; }
   function apply(t){
     if(t==="default") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
     var l=document.getElementById("themeLbl"); if(l) l.textContent=NAMES[t];
-    try{ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="black"?"#0a0a0c":t==="gold"?"#f4e4b4":"#f8f9fa"); }catch(e){}
+    try{ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="black"?"#0a0a0c":t==="gold"?"#f4e4b4":t==="flowers"?"#fde4ee":"#f8f9fa"); }catch(e){}
   }
   function save(t){ try{ localStorage.setItem(KEY,t); }catch(e){} }
+  function stamp(ms){ try{ localStorage.setItem(TKEY,String(ms)); }catch(e){} }
+  function last(){ try{ var v=parseInt(localStorage.getItem(TKEY),10); return v>0?v:0; }catch(e){ return 0; } }
+  function autoCheck(){
+    var now=Date.now(), l=last();
+    if(!l || l>now){ stamp(now); return; }
+    var steps=Math.floor((now-l)/EVERY);
+    if(steps>0){
+      var n=ORDER[(ORDER.indexOf(current())+steps)%ORDER.length];
+      apply(n); save(n); stamp(l+steps*EVERY);
+    }
+  }
+
+  /* ---- spinning flowers (only visible in the Flowers theme) ---- */
+  function petalsSVG(kind,n,pc,cc){
+    var i,o='<svg class="'+kind+'" viewBox="0 0 100 100" aria-hidden="true">';
+    if(kind==="lv"){
+      for(i=0;i<n;i++) o+='<ellipse cx="50" cy="14" rx="6" ry="14" fill="#7fc79a" transform="rotate('+(i*360/n+180/n)+' 50 50)"/>';
+    } else {
+      for(i=0;i<n;i++) o+='<ellipse cx="50" cy="28" rx="13.5" ry="24.5" fill="'+pc+'" transform="rotate('+(i*360/n)+' 50 50)"/>';
+      o+='<circle cx="50" cy="50" r="11" fill="'+cc+'"/><circle cx="46" cy="46" r="4" fill="#fff" fill-opacity=".6"/>';
+    }
+    return o+'</svg>';
+  }
+  function buildFlowers(){
+    var host=document.querySelector(".grid-fx"); if(!host || host.querySelector(".fl-layer")) return;
+    var P=["#f48fb1","#c9a0e0","#ee6a9a","#ffb199","#f9c2d6","#d6b3ee","#f78fb3"], C=["#ffd54f","#fff3a0","#ffe082","#fff176","#ffca28"];
+    var F=[[6,8,90],[78,6,70],[40,16,56],[92,30,100],[18,34,64],[62,40,84],[4,58,96],[48,62,60],[84,66,74],[26,78,88],[66,86,64],[92,92,84],[10,95,56],[44,95,78]];
+    var layer=document.createElement("div"); layer.className="fl-layer"; layer.setAttribute("aria-hidden","true");
+    F.forEach(function(f,i){
+      var d=document.createElement("div"); d.className="fl";
+      d.style.cssText="left:"+f[0]+"%;top:"+f[1]+"%;--s:"+f[2]+"px;--d:"+(20+(i*7)%26)+"s;--dir:"+(i%2?"reverse":"normal")+";--rdir:"+(i%2?"normal":"reverse");
+      d.innerHTML=petalsSVG("lv",5+(i%3),"","")+petalsSVG("pt",5+(i%3),P[i%P.length],C[i%C.length]);
+      layer.appendChild(d);
+    });
+    host.appendChild(layer);
+  }
+
   var btn=document.getElementById("themeBtn");
+  buildFlowers();
   apply(current());
+  autoCheck();
+  setInterval(autoCheck,60000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) autoCheck(); });
   if(btn) btn.addEventListener("click",function(){
     var n=ORDER[(ORDER.indexOf(current())+1)%ORDER.length];
-    apply(n); save(n);
+    apply(n); save(n); stamp(Date.now());
   });
 })();
 </script>
