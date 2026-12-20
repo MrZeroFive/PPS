@@ -22,7 +22,7 @@
 -->
 <html lang="en">
 <head>
-<script>try{var __t=localStorage.getItem("pphs-theme");if(__t==="black"||__t==="gold"||__t==="flowers")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("pphs-theme");if(__t==="black"||__t==="gold"||__t==="flowers"||__t==="ocean")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
 
 <!-- ==========================================================================
      SETTINGS — CHANGE LINKS / NUMBERS / PASSWORDS HERE ONLY
@@ -2247,6 +2247,40 @@ html[data-theme="flowers"] .fl-layer{display:block}
 @keyframes flSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.fl svg{animation:none}}
 @media print{.fl-layer{display:none !important}}
+/* ---------- OCEAN THEME (blue sea, rising bubbles, moving waves) ---------- */
+html[data-theme="ocean"]{
+  --bg1:#eefbff; --bg2:#d5f1fa; --bg3:#b9e6f5; --card1:#f8feff; --card2:#e6f7fc;
+  --pill:#e0f4fa; --pill-border:#b8e1ee; --ink:#0b3550; --ink-soft:#4b7a90;
+  --orange:linear-gradient(135deg,#4fc3f7 0%,#0277bd 100%); --teal:linear-gradient(135deg,#2fd1b4 0%,#00897b 100%); --deep:linear-gradient(135deg,#1565c0 0%,#0a3a6b 100%);
+  --orange-ink:#0277bd; --accent1:#039be5;
+  --tile-shadow:0 14px 26px rgba(2,119,189,.26); --card-shadow:0 18px 40px rgba(2,119,189,.14);
+  --t-card:#f8feff; --t-card2:#e6f7fc; --t-field:#dff3fa; --t-line:#b8e1ee; --t-ink:#0b3550; --t-muted:#4b7a90; --t-orangesoft:#d6f0fb; --t-ok:#e0f6ec;
+}
+html[data-theme="ocean"] body{background:linear-gradient(180deg,#eefbff 0%,#d5f1fa 55%,#b9e6f5 100%) fixed !important; color:var(--ink)}
+html[data-theme="ocean"] .grid-fx .gf-base{background:radial-gradient(80% 45% at 85% 0%,rgba(79,195,247,.30),transparent 70%), linear-gradient(180deg,#eefbff 0%,#d5f1fa 55%,#b9e6f5 100%)}
+html[data-theme="ocean"] .grid-fx .gf-faint,html[data-theme="ocean"] .grid-fx .gf-beam{display:none}
+html[data-theme="ocean"] .tile-orange .tile-ico,html[data-theme="ocean"] .tile-marks .tile-ico,html[data-theme="ocean"] .tile-register .tile-ico{color:#0277bd}
+html[data-theme="ocean"] .tile-deep .tile-ico,html[data-theme="ocean"] .tile-teal .tile-ico{color:#00796b}
+html[data-theme="ocean"] .backbtn{background:#f4fcff; color:#0a3a6b; box-shadow:0 8px 20px rgba(2,119,189,.25)}
+html[data-theme="ocean"] #tab-register{--r-v1:#4fc3f7; --r-v2:#0277bd}
+html[data-theme="ocean"] #tab-hwdiary{--h-v1:#4fc3f7; --h-v2:#0277bd}
+html[data-theme="ocean"] #tab-marks{--orange:#29a8e8; --orange-2:#0277bd; --teal:#1fb8a0; --teal-2:#00796b; --lblue:#cdeefa; --navy:#0a3a6b}
+html[data-theme="ocean"] .fm-sel{background-color:#dff3fa}
+/* bubbles + waves */
+.oc-layer{position:absolute; inset:0; display:none; overflow:hidden}
+html[data-theme="ocean"] .oc-layer{display:block}
+.oc-b{position:absolute; bottom:-80px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; border:1.5px solid rgba(255,255,255,.95);
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.18) 62%); box-shadow:inset 0 0 6px rgba(79,195,247,.35);
+  opacity:.8; will-change:transform; animation:ocRise var(--d) linear var(--w) infinite}
+@keyframes ocRise{0%{transform:translate3d(0,0,0)} 25%{transform:translate3d(14px,-28vh,0)} 50%{transform:translate3d(-12px,-58vh,0)} 75%{transform:translate3d(10px,-88vh,0)} 100%{transform:translate3d(0,-118vh,0)}}
+.oc-w{position:absolute; left:0; bottom:0; width:200%; height:120px; will-change:transform}
+.oc-w svg{display:block; width:100%; height:100%}
+.oc-w.a{animation:ocWave 16s linear infinite}
+.oc-w.b{bottom:-14px; height:110px; animation:ocWave 26s linear infinite reverse}
+@keyframes ocWave{to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.oc-b,.oc-w{animation:none}}
+@media print{.oc-layer{display:none !important}}
+
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
   html[data-theme],html[data-theme] body{background:#fff !important; color:#000}
@@ -8214,16 +8248,16 @@ document.addEventListener('click', function(e){
 
 </script>
 <script>
-/* Theme switch: Default -> Black -> Golden -> Flowers, remembered in localStorage.
+/* Theme switch: Default -> Black -> Golden -> Flowers -> Ocean, remembered in localStorage.
    The theme also changes BY ITSELF every 4 hours (tapping the theme button restarts the 4-hour timer). */
 (function(){
   var KEY="pphs-theme", TKEY="pphs-theme-t", EVERY=4*60*60*1000;
-  var ORDER=["default","black","gold","flowers"], NAMES={"default":"Default","black":"Black","gold":"Golden","flowers":"Flowers"};
-  function current(){ var t=document.documentElement.getAttribute("data-theme"); return (t==="black"||t==="gold"||t==="flowers")?t:"default"; }
+  var ORDER=["default","black","gold","flowers","ocean"], NAMES={"default":"Default","black":"Black","gold":"Golden","flowers":"Flowers","ocean":"Ocean"};
+  function current(){ var t=document.documentElement.getAttribute("data-theme"); return (t==="black"||t==="gold"||t==="flowers"||t==="ocean")?t:"default"; }
   function apply(t){
     if(t==="default") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
     var l=document.getElementById("themeLbl"); if(l) l.textContent=NAMES[t];
-    try{ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="black"?"#0a0a0c":t==="gold"?"#f4e4b4":t==="flowers"?"#fde4ee":"#f8f9fa"); }catch(e){}
+    try{ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="black"?"#0a0a0c":t==="gold"?"#f4e4b4":t==="flowers"?"#fde4ee":t==="ocean"?"#d5f1fa":"#f8f9fa"); }catch(e){}
   }
   function save(t){ try{ localStorage.setItem(KEY,t); }catch(e){} }
   function stamp(ms){ try{ localStorage.setItem(TKEY,String(ms)); }catch(e){} }
@@ -8263,8 +8297,26 @@ document.addEventListener('click', function(e){
     host.appendChild(layer);
   }
 
+  /* ---- ocean: rising bubbles + two moving waves (only visible in the Ocean theme) ---- */
+  function buildOcean(){
+    var host=document.querySelector(".grid-fx"); if(!host || host.querySelector(".oc-layer")) return;
+    var layer=document.createElement("div"); layer.className="oc-layer"; layer.setAttribute("aria-hidden","true");
+    var B=[[6,16,0],[14,26,7],[23,12,3],[32,34,11],[41,18,5],[50,24,9],[58,14,1],[66,30,13],[75,20,4],[83,36,8],[91,16,2],[96,24,12],[36,10,6],[70,12,10]];
+    B.forEach(function(b,i){
+      var d=document.createElement("div"); d.className="oc-b";
+      d.style.cssText="--x:"+b[0]+"%;--s:"+b[1]+"px;--d:"+(15+(i*5)%11)+"s;--w:-"+b[2]+"s";
+      layer.appendChild(d);
+    });
+    var wave='<svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C150 20 300 100 450 60 S750 20 900 60 S1050 100 1200 60 C1350 20 1500 100 1650 60 S1950 20 2100 60 S2250 100 2400 60 V120 H0 Z" fill="FILL"/></svg>';
+    [["a","rgba(41,182,246,.24)"],["b","rgba(2,119,189,.20)"]].forEach(function(w){
+      var e=document.createElement("div"); e.className="oc-w "+w[0]; e.innerHTML=wave.replace("FILL",w[1]); layer.appendChild(e);
+    });
+    host.appendChild(layer);
+  }
+
   var btn=document.getElementById("themeBtn");
   buildFlowers();
+  buildOcean();
   apply(current());
   autoCheck();
   setInterval(autoCheck,60000);
