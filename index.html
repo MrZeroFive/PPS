@@ -58,6 +58,12 @@ const APP_CONFIG = {
     // Google Sheet > File > Share > Publish to web > choose CSV > copy the link here.
     rosterCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS7r999hRMZS0dkJVQjiHdXPbruNVch7ZF3dOqCInpkCVB9Or87E3m291HBkz-5LwIBhy4efRPse4MI/pub?output=csv",
 
+    // Class names: the "Classes" tab of the same workbook (names in column A, heading "Class").
+    // classesGid = the number after gid= in the tab's link. The app builds the CSV link from the
+    // roster link above. If it ever does not load, paste the tab's full "...&output=csv" link into classesCsvUrl.
+    classesGid: "1087485678",
+    classesCsvUrl: "",
+
     // Fee Receipt auto-save sheet (only works after a Google client id is added):
     spreadsheetId:  "1ffQU8Mo_CNSyr8auAOGCIMFdVU6iTuKM_NgX1jtXwXs",   // the long id inside the sheet link
     sheetRange:     "Sheet1!A1",
@@ -69,6 +75,9 @@ const APP_CONFIG = {
     attendanceLate: "mr0511",   // unlocks Attendance after the cut-off time
     fee:            "mr05"      // unlocks Fee Receipt / Fee Reminder / Admission
   },
+
+  // ---------- Class names (used only until the Google Sheet "Classes" tab loads / when offline the first time) ----------
+  classes: ["10th","9th Seniors","9th-A Juniors","9th-B Juniors","8th","7th-A","7th-B","6th","5th","4th","3rd","2nd","1st","Kindergarten","Nursery-A","Nursery-B","PlayGroup"],
 
   // ---------- Marks Sheet ----------
   marks: {
@@ -88,6 +97,86 @@ const APP_CONFIG = {
   ]
 };
 </script>
+
+<script>
+/* ---------- Class names come from the Google Sheet "Classes" tab ----------
+   Fresh list is fetched on every start / when the app comes back to the screen;
+   the last good copy is kept on the phone, so it also works offline. */
+(function(){
+  var CFG = APP_CONFIG.google, KEY = "pphs-classes-v1", listeners = [], lastTry = 0;
+  var list = (APP_CONFIG.classes || []).slice();
+  try{ var c = JSON.parse(localStorage.getItem(KEY)); if(c && c.length) list = c; }catch(e){}
+  function url(){
+    if(CFG.classesCsvUrl) return CFG.classesCsvUrl;
+    var base = (CFG.rosterCsvUrl || "").split("?")[0];
+    return (base && CFG.classesGid) ? base + "?gid=" + CFG.classesGid + "&single=true&output=csv" : "";
+  }
+  function firstColumn(text){
+    var out = [], f = "", q = false, first = true, i, ch;
+    for(i = 0; i < text.length; i++){
+      ch = text[i];
+      if(q){
+        if(ch === '"'){ if(text[i+1] === '"'){ if(first) f += '"'; i++; } else q = false; }
+        else if(first) f += ch;
+      }
+      else if(ch === '"') q = true;
+      else if(ch === ",") first = false;
+      else if(ch === "\n" || ch === "\r"){ out.push(f); f = ""; first = true; if(ch === "\r" && text[i+1] === "\n") i++; }
+      else if(first) f += ch;
+    }
+    out.push(f);
+    var seen = {}, res = [];
+    out.forEach(function(v, idx){
+      v = v.replace(/^\uFEFF/, "").trim();
+      if(!v) return;
+      if(idx === 0 && /^(class|classes|class name|class names)$/i.test(v)) return;
+      var k = v.toLowerCase();
+      if(seen[k]) return; seen[k] = 1; res.push(v);
+    });
+    return res;
+  }
+  function fire(){ listeners.slice().forEach(function(fn){ try{ fn(list.slice()); }catch(e){} }); }
+  function refresh(){
+    var u = url(); if(!u || !window.fetch) return;
+    lastTry = Date.now();
+    fetch(u + (u.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ if(!r.ok) throw new Error("http"); return r.text(); })
+      .then(function(t){
+        if(/^\s*<(!doctype|html)/i.test(t)) throw new Error("not csv");
+        var n = firstColumn(t);
+        if(!n.length || n.join("\u0001") === list.join("\u0001")) return;
+        list = n;
+        try{ localStorage.setItem(KEY, JSON.stringify(n)); }catch(e){}
+        fire();
+      }).catch(function(){});
+  }
+  window.PPHSClasses = {
+    list: function(){ return list.slice(); },
+    onChange: function(fn){ listeners.push(fn); },
+    refresh: refresh
+  };
+  /* fill the plain <select> boxes (Attendance, Homework, Register) and keep the chosen class */
+  function esc(v){ return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+  function bind(id, placeholder){
+    function fill(){
+      var el = document.getElementById(id); if(!el) return;
+      var cur = el.value;
+      el.innerHTML = placeholder + list.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'</option>'; }).join("");
+      if(cur && list.indexOf(cur) > -1) el.value = cur;
+    }
+    fill(); listeners.push(fill);
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    bind("att-className", '<option value="" disabled selected>Select class</option>');
+    bind("hw-class", '<option value="" selected disabled>Select class</option>');
+    bind("reg-cls", '<option value="">Select class</option>');
+    refresh();
+  });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - lastTry > 120000) refresh(); });
+  window.addEventListener("online", refresh);
+})();
+</script>
+
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1792,6 +1881,32 @@ html.dg-lock,html.dg-lock body{overflow:hidden}
 .dg-ops{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:12px}
 .dg-ops .dg-btn{font-size:20px; padding:12px 0}
 
+/* 2048 */
+.dg-2k{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:8px; border-radius:14px; background:var(--dg-line); touch-action:none; user-select:none; -webkit-user-select:none}
+.dg-2k b{aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:10px; font-weight:800; font-size:clamp(18px,6.4vw,28px); color:#fff; background:rgba(255,255,255,.35)}
+.dg-2k b.s4{font-size:clamp(14px,5vw,22px)}
+.dg-arr{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:210px; margin:12px auto 0}
+.dg-arr .dg-btn{padding:10px 0; font-size:20px}
+.dg-arr .u{grid-column:2; grid-row:1} .dg-arr .l{grid-column:1; grid-row:2} .dg-arr .d{grid-column:2; grid-row:2} .dg-arr .r{grid-column:3; grid-row:2}
+/* takuzu */
+.dg-bnw{display:grid; grid-template-columns:repeat(8,1fr); gap:3px; padding:4px; background:var(--dg-line); border-radius:10px}
+.dg-bn{aspect-ratio:1; border:0; border-radius:8px; background:var(--dg-card); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.dg-bn.g{background:var(--dg-field)}
+.dg-bn.err{background:rgba(229,57,53,.25)}
+.dg-bn i{display:block; width:64%; aspect-ratio:1; border-radius:50%}
+.dg-bn i.k{background:var(--dg-ink)}
+.dg-bn i.w{background:#fff; border:3px solid var(--dg-ink); box-sizing:border-box}
+/* hanoi */
+.dg-hn{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.dg-hp{position:relative; height:230px; border:2px solid var(--dg-line); border-radius:14px; background:var(--dg-field); display:flex; flex-direction:column-reverse; align-items:center; padding:6px 4px; cursor:pointer; overflow:hidden; font:inherit; -webkit-tap-highlight-color:transparent}
+.dg-hp::before{content:""; position:absolute; left:50%; top:12px; bottom:0; width:6px; margin-left:-3px; background:var(--dg-line); border-radius:3px}
+.dg-hp.sel{border-color:#ff8a2a; box-shadow:0 0 0 3px rgba(255,138,42,.3)}
+.dg-hd{position:relative; flex:none; height:25px; margin-top:3px; border-radius:8px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+/* memory */
+.dg-mm{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+.dg-mc{aspect-ratio:1; border:0; border-radius:12px; font-size:clamp(22px,7vw,32px); line-height:1; padding:0; cursor:pointer; background:linear-gradient(135deg,#2f5bd8,#5a8bff); color:var(--dg-ink); -webkit-tap-highlight-color:transparent}
+.dg-mc.o{background:var(--dg-field); box-shadow:inset 0 0 0 2px var(--dg-a)}
+.dg-mc.m{background:rgba(19,138,61,.16); box-shadow:none}
 /* picross */
 .dg-pc{display:grid; grid-template-columns:minmax(30px,auto) repeat(8,1fr); gap:3px; align-items:stretch}
 .pc-cc{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:11px; font-weight:800; line-height:1.15; padding-bottom:2px}
@@ -1873,6 +1988,13 @@ html[data-theme="gold"] #tab-hwdiary{--h-v1:#eebd45; --h-v2:#c4900f}
 /* fee reminder month selector */
 .fm-sel{appearance:none; -webkit-appearance:none; -moz-appearance:none; width:100%; padding:14px 40px 14px 18px; border:1px solid var(--pill-border,#e6e9ed); border-radius:16px; font-size:15.5px; outline:none; font-family:inherit; font-weight:700; color:var(--ink); cursor:pointer;
   background:#f3f4f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314202b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 16px center/14px; box-shadow:inset 0 1px 3px rgba(16,40,60,.06)}
+#tab-reminder .actions-row{grid-template-columns:1fr 1fr; gap:10px}
+#tab-reminder .actions-row .field{min-width:0}
+#tab-reminder .actions-row input{width:100%; min-width:0; padding-left:14px; padding-right:14px; font-size:14.5px}
+#tab-reminder .actions-row.fm-one{display:grid; gap:6px; grid-template-columns:1.1fr 1.2fr 1fr}
+.fm-one .field{min-width:0}
+.fm-one .lbl{font-size:11px; letter-spacing:.2px; white-space:nowrap}
+.fm-one .fm-sel{padding:13px 20px 13px 10px; font-size:14px; border-radius:14px; background-position:right 7px center; background-size:11px; text-overflow:ellipsis}
 .fm-sel:focus{background-color:#fff; box-shadow:0 0 0 3px rgba(255,138,42,.28)}
 .fm-sel option{color:#0c2b22; background:#fdfdf5}
 
@@ -4630,15 +4752,17 @@ html[data-theme="flowers"] .fl-layer{display:block}
 
     <div class="card">
       <div class="section-title">Fee Details</div>
-      <div class="field"><span class="lbl">Month option</span>
-        <select id="fm-monthMode" class="fm-sel">
-          <option value="single">One month</option>
-          <option value="range">From month - To month</option>
-        </select>
-      </div>
-      <div class="actions-row att-datecls" id="fm-monthRow" style="grid-template-columns:1fr">
+      <div class="actions-row fm-one" id="fm-monthRow">
+        <div class="field"><span class="lbl">Option</span>
+          <select id="fm-monthMode" class="fm-sel">
+            <option value="single">1 Month</option>
+            <option value="range">Range</option>
+          </select>
+        </div>
         <div class="field"><span class="lbl" id="fm-lblFrom">Month</span><select id="fm-monthFrom" class="fm-sel"></select></div>
-        <div class="field" id="fm-toBox" style="display:none"><span class="lbl">To month</span><select id="fm-monthTo" class="fm-sel"></select></div>
+        <div class="field"><span class="lbl">Year</span><select id="fm-year" class="fm-sel"></select></div>
+        <div class="field fm-to" id="fm-toBox" style="display:none;grid-column:2"><span class="lbl">To</span><select id="fm-monthTo" class="fm-sel"></select></div>
+        <div class="field fm-to" id="fm-toYearBox" style="display:none;grid-column:3"><span class="lbl">To year</span><select id="fm-yearTo" class="fm-sel"></select></div>
       </div>
       <div class="actions-row">
         <div class="field"><span class="lbl">Previous Fee</span><input id="fm-previous" type="text" min="0" inputmode="text" placeholder="Enter amount"></div>
@@ -5906,25 +6030,33 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
   const MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const MONTHS_UR=["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"];
   const monthMode=document.getElementById("fm-monthMode"), monthFrom=document.getElementById("fm-monthFrom"), monthTo=document.getElementById("fm-monthTo");
-  [monthFrom,monthTo].forEach((sel,k)=>{
-    sel.innerHTML='<option value="">'+(k?"Select to month":"Select month")+'</option>'+MONTHS_EN.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");
+  const yearSel=document.getElementById("fm-year"), yearTo=document.getElementById("fm-yearTo"), thisYear=new Date().getFullYear();
+  [monthFrom,monthTo].forEach(sel=>{
+    sel.innerHTML='<option value="">Select</option>'+MONTHS_EN.map((m,i)=>'<option value="'+i+'">'+m.slice(0,3)+'</option>').join("");
+  });
+  [yearSel,yearTo].forEach(sel=>{
+    sel.innerHTML=[thisYear-2,thisYear-1,thisYear,thisYear+1,thisYear+2].map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+    sel.value=String(thisYear);
   });
   function syncMonthMode(){
     const range=monthMode.value==="range";
     document.getElementById("fm-toBox").style.display=range?"":"none";
-    document.getElementById("fm-monthRow").style.gridTemplateColumns=range?"1fr 1fr":"1fr";
-    document.getElementById("fm-lblFrom").textContent=range?"From month":"Month";
+    document.getElementById("fm-toYearBox").style.display=range?"":"none";
+    document.getElementById("fm-lblFrom").textContent=range?"From":"Month";
   }
   monthMode.addEventListener("change",syncMonthMode);
   function monthText(){
-    const a=monthFrom.value, b=monthTo.value;
+    const a=monthFrom.value, b=monthTo.value, y1=+yearSel.value, y2=+yearTo.value;
     if(monthMode.value==="range"){
-      if(a!==""&&b!==""&&a!==b)return MONTHS_UR[+a]+" سے "+MONTHS_UR[+b]+" تک";
-      if(a!=="")return MONTHS_UR[+a];
-      if(b!=="")return MONTHS_UR[+b];
+      if(a!==""&&b!==""&&(a!==b||y1!==y2)){
+        return y1===y2 ? MONTHS_UR[+a]+" سے "+MONTHS_UR[+b]+" "+y1+" تک"
+                       : MONTHS_UR[+a]+" "+y1+" سے "+MONTHS_UR[+b]+" "+y2+" تک";
+      }
+      if(a!=="")return MONTHS_UR[+a]+" "+y1;
+      if(b!=="")return MONTHS_UR[+b]+" "+y2;
       return "";
     }
-    return a!==""?MONTHS_UR[+a]:"";
+    return a!==""?MONTHS_UR[+a]+" "+y1:"";
   }
   function buildMessage(whatsapp=false){
     const student=val("fm-student")||"[Student Name]", cls=val("fm-className")||"[Class]";
@@ -5982,7 +6114,7 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
   }
   function resetForm(){
     fields.forEach(id=>document.getElementById(id).value="");
-    monthMode.value="single";monthFrom.value="";monthTo.value="";syncMonthMode();
+    monthMode.value="single";monthFrom.value="";monthTo.value="";yearSel.value=String(thisYear);yearTo.value=String(thisYear);syncMonthMode();
     updateTotal();document.getElementById("fm-previewBox").classList.remove("show");
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -7060,12 +7192,13 @@ showHome();
     });
   }
 
-  function classList(){ return rosterOrder.length ? rosterOrder : CLASSES; }
+  function classList(){ return rosterOrder.length ? rosterOrder : (window.PPHSClasses ? PPHSClasses.list() : CLASSES); }
   function refreshClassOptions(){
     var cur = state.cls;
     fillSelect($("cls"), classList(), "Select class");
     if(cur && classList().indexOf(cur) > -1){ $("cls").value = cur; }
   }
+  if(window.PPHSClasses) PPHSClasses.onChange(function(){ if(!rosterOrder.length) refreshClassOptions(); });
 
   var state = { students:[], school:"", exam:"", cls:"", subSel:"", subOther:"", total:100, passing:33 };
   var PASS_RATIO = APP_CONFIG.marks.passPercent/100;   // default passing ratio (edit in SETTINGS)
@@ -8242,7 +8375,7 @@ document.addEventListener('click', function(e){
 const H = id => document.getElementById('hd-' + id);
 
 // Class list (fixed, in the order given)
-const CLASSES = ['10th','9th Seniors','9th-A Juniors','9th-B Juniors','8th','7th-A','7th-B','6th','5th','4th','3rd','2nd','1st','Kindergarten','Nursery-A','Nursery-B','PlayGroup']; 
+const CLASSES = (window.PPHSClasses ? PPHSClasses.list() : ['10th','9th Seniors','9th-A Juniors','9th-B Juniors','8th','7th-A','7th-B','6th','5th','4th','3rd','2nd','1st','Kindergarten','Nursery-A','Nursery-B','PlayGroup']);
 
 // Subjects for each class
 const BASIC = ['English','Urdu','Mathematics','Nazira Quran'];
@@ -8265,6 +8398,15 @@ const SUBJECTS = {
   '9th-B Juniors': ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies'],
   '10th':  ['English','Urdu','Mathematics','Mutalia Quran','Islamyat','Biology','Physics','Chemistry','Pakistan Studies']
 };
+/* class names can now come from the Google Sheet, so match them loosely (spaces, dashes, capitals ignored) */
+const nk = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const CLS_ALIAS = { pg:'playgroup', kg:'kindergarten', kinder:'kindergarten', nursery:'nurserya', '8tha':'8th', '8thb':'8th', '9thsenior':'9thseniors' };
+function subjectsFor(cls){
+  if (SUBJECTS[cls]) return SUBJECTS[cls];
+  const k = CLS_ALIAS[nk(cls)] || nk(cls);
+  const hit = Object.keys(SUBJECTS).find(x => nk(x) === k);
+  return hit ? SUBJECTS[hit] : (cls ? BASIC : []);
+}
 
 // Colour themes: banner, class pill, table header and borders use "main";
 // the picture background is a gradient from "bgTop" to "bgBot"
@@ -8273,8 +8415,9 @@ const THEME_GREEN  = { main: '#1e6b3c', light: '#eef8f1', bgTop: '#eefaf2', bgBo
 const THEME_PINK   = { main: '#b0175a', light: '#fdeef5', bgTop: '#fdf0f7', bgBot: '#f7c9de' };
 const MAROON_CLASSES = ['PlayGroup','Nursery-A','Nursery-B','Kindergarten','1st','2nd'];
 function themeFor(cls){
-  if (cls === '8th-B') return THEME_PINK;
-  if (MAROON_CLASSES.includes(cls)) return THEME_MAROON;
+  const k = nk(cls);
+  if (k === '8thb') return THEME_PINK;
+  if (MAROON_CLASSES.includes(cls) || ['pg','playgroup','nursery','nurserya','nurseryb','kg','kindergarten','1st','2nd'].includes(k)) return THEME_MAROON;
   return THEME_GREEN;
 }
 
@@ -8304,11 +8447,11 @@ function fillSelect(sel, list){
 
 // Subject dropdown shows only the subjects of the selected class
 function refreshSubjects(){
-  fillSelect(H('subj'), SUBJECTS[H('cls').value] || []);
+  fillSelect(H('subj'), subjectsFor(H('cls').value));
 }
 
 function nextSubject(){
-  const list = SUBJECTS[H('cls').value] || [];
+  const list = subjectsFor(H('cls').value);
   const i = list.indexOf(H('subj').value);
   if (i >= 0 && i < list.length - 1) H('subj').value = list[i + 1];
   H('subj').focus();
@@ -8694,9 +8837,15 @@ if (db.sentPending) {
 }
 H('date').value = localDate();
 H('school').value = db.school;
-fillSelect(H('cls'), CLASSES);
-refreshSubjects();
-renderList();
+function fillClasses(){
+  const cur = H('cls').value, l = window.PPHSClasses ? PPHSClasses.list() : CLASSES;
+  fillSelect(H('cls'), l);
+  if (cur && l.includes(cur)) H('cls').value = cur;
+  refreshSubjects();
+  renderList();
+}
+fillClasses();
+if (window.PPHSClasses) PPHSClasses.onChange(fillClasses);
 ensureFonts();
 
 })();
@@ -9238,6 +9387,216 @@ function gMines(root,saved){
   else if(over)say("\uD83D\uDCA5 Boom! You hit a mine. Tap Restart to try again.");
 }
 
+/* ---------- NEW GAMES: 2048, Takuzu, Tower of Hanoi, Memory Match ---------- */
+/* Takuzu (8x8 binary puzzle) generator */
+function bnFull(g,a,b){for(var k=0;k<8;k++)if(!g[a+b*k])return false;return true}
+function bnSameLine(g,s1,st,s2){for(var k=0;k<8;k++)if(g[s1+st*k]!==g[s2+st*k])return false;return true}
+function bnOk(g,i,v){
+  var r=(i/8)|0,c=i%8,k,n,o=g[i],ok=true;g[i]=v;
+  for(k=c-2;k<=c&&ok;k++)if(k>=0&&k+2<8){var a=g[r*8+k];if(a&&a===g[r*8+k+1]&&a===g[r*8+k+2])ok=false}
+  for(k=r-2;k<=r&&ok;k++)if(k>=0&&k+2<8){var b=g[k*8+c];if(b&&b===g[(k+1)*8+c]&&b===g[(k+2)*8+c])ok=false}
+  if(ok){n=0;for(k=0;k<8;k++)if(g[r*8+k]===v)n++;if(n>4)ok=false}
+  if(ok){n=0;for(k=0;k<8;k++)if(g[k*8+c]===v)n++;if(n>4)ok=false}
+  if(ok&&bnFull(g,r*8,1)){for(k=0;k<8&&ok;k++)if(k!==r&&bnFull(g,k*8,1)&&bnSameLine(g,r*8,1,k*8))ok=false}
+  if(ok&&bnFull(g,c,8)){for(k=0;k<8&&ok;k++)if(k!==c&&bnFull(g,k,8)&&bnSameLine(g,c,8,k))ok=false}
+  g[i]=o;return ok;
+}
+function bnCount(g,limit){
+  var cnt=0;
+  (function rec(){
+    var i=g.indexOf(0);if(i<0){cnt++;return}
+    for(var v=1;v<=2&&cnt<limit;v++)if(bnOk(g,i,v)){g[i]=v;rec();g[i]=0}
+  })();
+  return cnt;
+}
+function bnFill(r){
+  var g=range(64).map(function(){return 0});
+  (function rec(){
+    var i=g.indexOf(0);if(i<0)return true;
+    var vs=r()<0.5?[1,2]:[2,1];
+    for(var k=0;k<2;k++)if(bnOk(g,i,vs[k])){g[i]=vs[k];if(rec())return true;g[i]=0}
+    return false;
+  })();
+  return g;
+}
+function bnGen(r){
+  var sol=bnFill(r),p=sol.slice(),given=64;
+  shuffle(range(64),r).forEach(function(i){
+    if(given<=26)return;var v=p[i];p[i]=0;
+    if(bnCount(p,2)!==1)p[i]=v;else given--;
+  });
+  return {p:p,s:sol};
+}
+function bnBad(v){
+  var bad={},r,c,k,n,val;
+  for(r=0;r<8;r++)for(c=0;c<6;c++){var a=v[r*8+c];if(a&&a===v[r*8+c+1]&&a===v[r*8+c+2]){bad[r*8+c]=bad[r*8+c+1]=bad[r*8+c+2]=1}}
+  for(c=0;c<8;c++)for(r=0;r<6;r++){var b=v[r*8+c];if(b&&b===v[(r+1)*8+c]&&b===v[(r+2)*8+c]){bad[r*8+c]=bad[(r+1)*8+c]=bad[(r+2)*8+c]=1}}
+  for(r=0;r<8;r++)for(val=1;val<=2;val++){n=0;for(k=0;k<8;k++)if(v[r*8+k]===val)n++;if(n>4)for(k=0;k<8;k++)if(v[r*8+k]===val)bad[r*8+k]=1}
+  for(c=0;c<8;c++)for(val=1;val<=2;val++){n=0;for(k=0;k<8;k++)if(v[k*8+c]===val)n++;if(n>4)for(k=0;k<8;k++)if(v[k*8+c]===val)bad[k*8+c]=1}
+  return bad;
+}
+function lineMerge(a){
+  var t=a.filter(Boolean),o=[],gain=0;
+  for(var i=0;i<t.length;i++){if(t[i]===t[i+1]){o.push(t[i]*2);gain+=t[i]*2;i++}else o.push(t[i])}
+  while(o.length<4)o.push(0);
+  return {o:o,gain:gain};
+}
+
+/* ---------- 8. 2048 ---------- */
+var C2K=["#9aa5c4","#6f8bd6","#4f73d9","#3a5fd0","#7a5bd6","#a14fd0","#d14fa8","#e8506a","#f26a1b","#f5a623","#2eaf6b"];
+function g2048(root,saved){
+  var base=Math.floor(ctx.mk()()*1e9),s=saved&&saved.g?saved:null;
+  var g=s?s.g.slice():range(16).map(function(){return 0}),cnt=s?s.c:0,moves=s?s.m:0,score=s?s.s:0,over=false;
+  function spawn(){
+    var e=[],i;for(i=0;i<16;i++)if(!g[i])e.push(i);if(!e.length)return;
+    var a=rngOf(base+cnt*7919)();cnt++;var b=rngOf(base+cnt*104729)();cnt++;
+    g[e[Math.floor(a*e.length)]]=b<0.9?2:4;
+  }
+  if(!s){spawn();spawn()}
+  root.innerHTML='<div class="dg-mv">Score: <b id="dgSc">0</b> &nbsp;|&nbsp; Moves: <b id="dgMv">0</b></div><div class="dg-2k" id="dgBd"></div>'+
+    '<div class="dg-arr"><button type="button" class="dg-btn u" data-d="2">&#9650;</button><button type="button" class="dg-btn l" data-d="0">&#9664;</button><button type="button" class="dg-btn d" data-d="3">&#9660;</button><button type="button" class="dg-btn r" data-d="1">&#9654;</button></div>';
+  function maxv(){var m=0;g.forEach(function(v){if(v>m)m=v});return m}
+  function render(){
+    var h="";
+    g.forEach(function(v){
+      var c=v?C2K[Math.min(C2K.length-1,Math.round(Math.log(v)/Math.LN2)-1)]:"";
+      h+='<b class="'+(v?(v>=1000?"s4":""):"e")+'"'+(v?' style="background:'+c+'"':"")+'>'+(v||"")+"</b>";
+    });
+    $("dgBd").innerHTML=h;$("dgSc").textContent=score;$("dgMv").textContent=moves;
+  }
+  function canMove(){
+    for(var i=0;i<16;i++){
+      if(!g[i])return true;
+      if(i%4<3&&g[i]===g[i+1])return true;
+      if(i<12&&g[i]===g[i+4])return true;
+    }
+    return false;
+  }
+  function move(d){
+    if(locked()||over)return;
+    var ng=g.slice(),gn=0,moved=false,k,j;
+    for(k=0;k<4;k++){
+      var idxs=[];
+      for(j=0;j<4;j++)idxs.push(d===0?k*4+j:d===1?k*4+3-j:d===2?j*4+k:(3-j)*4+k);
+      var res=lineMerge(idxs.map(function(i){return g[i]}));
+      idxs.forEach(function(ii,jj){if(ng[ii]!==res.o[jj])moved=true;ng[ii]=res.o[jj]});
+      gn+=res.gain;
+    }
+    if(!moved)return;
+    g=ng;score+=gn;moves++;spawn();
+    setState({g:g,c:cnt,m:moves,s:score});render();
+    if(maxv()>=512)win("You reached "+maxv()+" in "+moves+" moves!");
+    else if(!canMove()){over=true;say("No moves left. Tap Restart to try again.")}
+  }
+  root.onclick=function(e){var b=e.target.closest("[data-d]");if(b)move(+b.dataset.d)};
+  var tx=0,ty=0;
+  root.ontouchstart=function(e){if(!e.target.closest||!e.target.closest("#dgBd"))return;var t=e.touches[0];tx=t.clientX;ty=t.clientY};
+  root.ontouchend=function(e){
+    if(!e.target.closest||!e.target.closest("#dgBd"))return;
+    var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    if(Math.abs(dx)>Math.abs(dy))move(dx<0?0:1);else move(dy<0?2:3);
+  };
+  render();
+  if(maxv()>=512&&moves)win("You reached "+maxv()+" in "+moves+" moves!");
+  else if(!canMove()){over=true;say("No moves left. Tap Restart to try again.")}
+}
+
+/* ---------- 9. BINARY PUZZLE (TAKUZU) ---------- */
+function gTakuzu(root,saved){
+  var q=bnGen(ctx.mk()),given=q.p,sol=q.s;
+  var v=saved&&saved.v?saved.v.slice():given.slice();
+  root.innerHTML='<div class="dg-mv">Black: <b>4</b> &amp; White: <b>4</b> in every row and column</div><div class="dg-bnw" id="dgBn"></div>';
+  var box=$("dgBn");
+  function render(){
+    var bad=bnBad(v),h="";
+    for(var i=0;i<64;i++)h+='<button type="button" class="dg-bn'+(given[i]?" g":"")+(bad[i]?" err":"")+'" data-i="'+i+'" aria-label="square '+(i+1)+'">'+(v[i]?'<i class="'+(v[i]===1?"k":"w")+'"></i>':"")+"</button>";
+    box.innerHTML=h;
+  }
+  function solved(){for(var i=0;i<64;i++)if(v[i]!==sol[i])return false;return true}
+  box.onclick=function(e){
+    var b=e.target.closest("[data-i]");if(!b||locked())return;
+    var i=+b.dataset.i;if(given[i])return;
+    v[i]=(v[i]+1)%3;say("");setState({v:v});render();
+    if(solved())win("Binary puzzle solved!");
+    else if(v.every(Boolean)&&!Object.keys(bnBad(v)).length)say("Not solved yet: two rows or two columns are identical. Look again!");
+  };
+  render();
+  if(solved())win("Binary puzzle solved!");
+}
+
+/* ---------- 10. TOWER OF HANOI ---------- */
+function gHanoi(root,saved){
+  var r=ctx.mk(),n=6+Math.floor(r()*2);
+  var pegs=saved&&saved.p?saved.p.map(function(a){return a.slice()}):[range(n).map(function(i){return n-i}),[],[]];
+  var moves=saved&&saved.m||0,sel=-1;
+  root.innerHTML='<div class="dg-mv">Moves: <b id="dgMv">0</b> &nbsp;|&nbsp; Best possible: '+((1<<n)-1)+'</div><div class="dg-hn" id="dgHn"></div>';
+  var hn=$("dgHn");
+  function render(){
+    var h="",p;
+    for(p=0;p<3;p++){
+      h+='<button type="button" class="dg-hp'+(sel===p?" sel":"")+'" data-p="'+p+'" aria-label="peg '+(p+1)+'">';
+      pegs[p].forEach(function(s){h+='<div class="dg-hd" style="width:'+(28+72*s/n)+'%;background:hsl('+(s*47)+',70%,55%)"></div>'});
+      h+="</button>";
+    }
+    hn.innerHTML=h;$("dgMv").textContent=moves;
+  }
+  hn.onclick=function(e){
+    var b=e.target.closest("[data-p]");if(!b||locked())return;
+    var p=+b.dataset.p;
+    if(sel<0){if(pegs[p].length)sel=p;render();return}
+    if(sel===p){sel=-1;render();return}
+    var s=pegs[sel],d=pegs[p],top=s[s.length-1];
+    if(d.length&&d[d.length-1]<top){say("A bigger disc cannot go on a smaller one.");sel=-1;render();return}
+    s.pop();d.push(top);moves++;sel=-1;say("");setState({p:pegs,m:moves});render();
+    if(pegs[2].length===n)win("Tower moved in "+moves+" moves!");
+  };
+  render();
+  if(pegs[2].length===n&&moves)win("Tower moved in "+moves+" moves!");
+}
+
+/* ---------- 11. MEMORY MATCH ---------- */
+function gMemory(root,saved){
+  var token=body.__tok={};
+  var EM=["\uD83C\uDF39","\uD83C\uDF3B","\uD83C\uDF37","\uD83C\uDF38","\uD83C\uDF3C","\uD83C\uDF40","\uD83C\uDF4E","\uD83C\uDF4B","\uD83C\uDF47","\uD83C\uDF49","\uD83D\uDC1D","\uD83E\uDD8B","\uD83D\uDC1E","\uD83D\uDC2C","\uD83E\uDD8A","\u2B50","\uD83C\uDF19","\u2600\uFE0F","\uD83C\uDF88","\uD83D\uDE80"];
+  var r=ctx.mk(),pick=shuffle(EM.slice(),r).slice(0,15);
+  var order=saved&&saved.o?saved.o.slice():shuffle(pick.concat(pick),r);
+  var done=saved&&saved.d?saved.d.slice():range(30).map(function(){return 0});
+  var moves=saved&&saved.m||0,up=[],lock=false;
+  root.innerHTML='<div class="dg-mv">Moves: <b id="dgMv">0</b> &nbsp;|&nbsp; Pairs left: <b id="dgLeft">15</b></div><div class="dg-mm" id="dgMm"></div>';
+  var box=$("dgMm");
+  function left(){var n=0;done.forEach(function(x){if(!x)n++});return n/2}
+  function render(){
+    var h="",i;
+    for(i=0;i<30;i++){
+      var o=up.indexOf(i)>=0,f=done[i]||o;
+      h+='<button type="button" class="dg-mc'+(done[i]?" m":o?" o":"")+'" data-i="'+i+'" aria-label="card '+(i+1)+'">'+(f?order[i]:"")+"</button>";
+    }
+    box.innerHTML=h;$("dgMv").textContent=moves;$("dgLeft").textContent=left();
+  }
+  box.onclick=function(e){
+    var b=e.target.closest("[data-i]");
+    if(!b||locked()||lock||body.__tok!==token)return;
+    var i=+b.dataset.i;if(done[i]||up.indexOf(i)>=0)return;
+    up.push(i);
+    if(up.length<2){render();return}
+    moves++;
+    var a=up[0],c=up[1];
+    if(order[a]===order[c]){
+      done[a]=done[c]=1;up=[];setState({o:order,d:done,m:moves});render();
+      if(left()===0)win("All pairs found in "+moves+" moves!");
+    }else{
+      lock=true;render();
+      setTimeout(function(){
+        if(body.__tok!==token)return;
+        up=[];lock=false;setState({o:order,d:done,m:moves});render();
+      },750);
+    }
+  };
+  render();
+  if(left()===0&&moves)win("All pairs found in "+moves+" moves!");
+}
+
 var GAMES=[
   {name:"Sudoku (Hard)",desc:"Fill the grid so every row, column and 3\u00D73 box has 1\u20139. Only 25 clues are given. Tap a cell, then a number.",fn:gSudoku},
   {name:"Lights Out 5\u00D75",desc:"Tapping a light flips it and its 4 neighbours. Turn ALL the lights off. Think before you tap!",fn:gLights},
@@ -9245,14 +9604,18 @@ var GAMES=[
   {name:"Code Breaker",desc:"Crack the secret 5-digit code (digits 1\u20138, repeats allowed) in 10 tries. \u25CF = right digit in the right place, \u25CB = right digit in the wrong place.",fn:gBreaker},
   {name:"Picross",desc:"Fill the grid so each row and column matches its number clues (e.g. \"3 1\" = a run of 3 filled squares, then a run of 1). Use Mark mode to cross out empty squares. A clue turns green when it is correct.",fn:gPicross},
   {name:"Minesweeper",desc:"Clear every safe square without hitting a mine. A number shows how many mines touch that square. Use Flag mode to mark mines. 14 mines hidden in 9\u00D79.",fn:gMines},
-  {name:"Make 24",desc:"Use all four numbers exactly once with + \u2212 \u00D7 \u00F7 and brackets to make exactly 24. Division and fractions may be needed!",fn:gMake24}
+  {name:"Make 24",desc:"Use all four numbers exactly once with + \u2212 \u00D7 \u00F7 and brackets to make exactly 24. Division and fractions may be needed!",fn:gMake24},
+  {name:"2048 (Reach 512)",desc:"Swipe the board (or use the arrows) to slide all tiles. Two equal tiles merge into one when they touch. Build the 512 tile to win!",fn:g2048},
+  {name:"Binary Puzzle (Takuzu)",desc:"Fill the 8\u00D78 grid with black and white dots. Tap a square to cycle: empty \u2192 black \u2192 white. Rules: never 3 of the same colour in a row or column; every row and column has exactly 4 black and 4 white; no two rows (or two columns) are identical. Red squares show a mistake.",fn:gTakuzu},
+  {name:"Tower of Hanoi",desc:"Move the whole tower to the 3rd peg. Tap a peg to pick up its top disc, then tap another peg to drop it. Never put a bigger disc on a smaller one.",fn:gHanoi},
+  {name:"Memory Match",desc:"Find all 15 matching pairs. Tap two cards to flip them; matching cards stay open. Remember where everything is \u2014 fewer moves is better!",fn:gMemory}
 ];
 
 function mount(fresh){
   var g=GAMES[idx],p=progress(),saved=(!fresh&&p)?p.state:null;
   practice=!!(fresh&&p&&p.done);
   ctx={mk:function(){return rngOf(slot*7919+idx*104729+13)}};
-  body.onclick=null;say("");
+  body.onclick=null;body.ontouchstart=null;body.ontouchend=null;say("");
   try{g.fn(body,saved)}catch(err){body.innerHTML='<div class="dg-desc">Could not start today\u2019s game. Please reload the app.</div>';if(window.console)console.error(err)}
   if(p&&p.done&&!fresh)say("\u2705 Already solved! A new game arrives at the next time slot.",true);
 }
