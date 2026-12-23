@@ -1992,6 +1992,7 @@ html[data-theme="gold"] #tab-hwdiary{--h-v1:#eebd45; --h-v2:#c4900f}
 #tab-reminder .actions-row .field{min-width:0}
 #tab-reminder .actions-row input{width:100%; min-width:0; padding-left:14px; padding-right:14px; font-size:14.5px}
 #tab-reminder .actions-row.fm-one{display:grid; gap:6px; grid-template-columns:1.1fr 1.2fr 1fr}
+.fr-mrow{display:grid; gap:6px; grid-template-columns:1.1fr 1.2fr 1fr}
 .fm-one .field{min-width:0}
 .fm-one .lbl{font-size:11px; letter-spacing:.2px; white-space:nowrap}
 .fm-one .fm-sel{padding:13px 20px 13px 10px; font-size:14px; border-radius:14px; background-position:right 7px center; background-size:11px; text-overflow:ellipsis}
@@ -2280,6 +2281,24 @@ html[data-theme="ocean"] .oc-layer{display:block}
 @keyframes ocWave{to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.oc-b,.oc-w{animation:none}}
 @media print{.oc-layer{display:none !important}}
+
+/* attendance: pick students from the class list */
+.att-pick{margin:14px 0 4px; padding:12px; border-radius:16px; background:var(--t-field,#f3f4f6); border:1px solid var(--t-line,#e6e9ed)}
+.att-pick-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:13px}
+.att-seg{display:flex; gap:4px; background:rgba(0,0,0,.07); border-radius:999px; padding:3px}
+.att-seg button{border:0; background:transparent; padding:7px 14px; border-radius:999px; font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; color:inherit}
+.att-seg button.on[data-m="absent"]{background:#e53935; color:#fff}
+.att-seg button.on[data-m="leave"]{background:#1e88e5; color:#fff}
+.att-chips{display:flex; flex-wrap:wrap; gap:6px; max-height:260px; overflow-y:auto}
+.att-chip{display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--t-line,#d9dee5); background:var(--t-card,#fff); color:inherit; border-radius:999px; padding:7px 12px 7px 8px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.att-chip i{font-style:normal; min-width:22px; height:22px; padding:0 4px; box-sizing:border-box; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; background:rgba(0,0,0,.09); font-size:11px}
+.att-chip.abs{background:#e53935; border-color:#e53935; color:#fff}
+.att-chip.lv{background:#1e88e5; border-color:#1e88e5; color:#fff}
+.att-chip.abs i,.att-chip.lv i{background:rgba(255,255,255,.3)}
+
+/* attendance: Form Master + class + buttons in one box */
+.att-box{padding:2px 14px 16px; margin-bottom:4px; border-radius:18px; background:var(--t-card2,#f7f8fa); border:1px solid var(--t-line,#e6e9ed)}
+.att-box .att-buttons{margin-top:16px}
 
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
@@ -4582,6 +4601,10 @@ html[data-theme="ocean"] .oc-layer{display:block}
       </div>
 
       <div id="att-fieldsWrap">
+      <div class="att-box">
+        <label>Form Master</label>
+        <input id="att-master" type="text" placeholder="Enter Form Master name" autocomplete="off">
+
       <div class="actions-row att-datecls">
         <div class="field"><span class="lbl">Attendance Date</span><input id="att-date" type="text" readonly></div>
         <div class="field">
@@ -4610,6 +4633,20 @@ html[data-theme="ocean"] .oc-layer{display:block}
         </div>
       </div>
 
+      <div class="att-buttons">
+        <button class="stamp female" type="button" onclick="attSendWhatsApp('03400968477')">FEMALE</button>
+        <button class="stamp male" type="button" onclick="attSendWhatsApp('03099795054')">MALE</button>
+      </div>
+      </div>
+
+      <div class="att-pick" id="att-pick" style="display:none">
+        <div class="att-pick-head"><b>Pick from class list</b>
+          <div class="att-seg"><button type="button" class="on" data-m="absent">Absent</button><button type="button" data-m="leave">Leave</button></div>
+        </div>
+        <div class="att-chips" id="att-chips"></div>
+        <div class="hint">Choose Absent or Leave, then tap the names. Tap a name again to undo.</div>
+      </div>
+
       <div class="section-heading">
         <label>Absent Students</label>
         <span class="count-badge" id="att-absentCount">0</span>
@@ -4625,14 +4662,6 @@ html[data-theme="ocean"] .oc-layer{display:block}
       <div class="list-panel"><div id="att-leaveList"></div></div>
       <button class="add" type="button" onclick="attAddStudent('leave')"><span class="plus">+</span> Add student on leave</button>
       <div class="hint">Add students who are on leave.</div>
-
-      <label>Class Teacher Name</label>
-      <input id="att-master" type="text" placeholder="Enter Class Teacher name" autocomplete="off">
-
-      <div class="att-buttons">
-        <button class="stamp female" type="button" onclick="attSendWhatsApp('03400968477')">FEMALE</button>
-        <button class="stamp male" type="button" onclick="attSendWhatsApp('03099795054')">MALE</button>
-      </div>
 
       <div id="preview"></div>
       </div>
@@ -4685,10 +4714,19 @@ html[data-theme="ocean"] .oc-layer{display:block}
           </div>
         </div>
       </div>
-      <div class="fr-row2">
-        <div class="field" id="fr-periodField" style="display:none;">
-          <span class="lbl">Month</span><input id="fr-period" inputmode="text" placeholder="e.g. August 2026">
+      <div class="field" id="fr-periodField" style="display:none;">
+        <input type="hidden" id="fr-period">
+        <div class="fm-one fr-mrow" id="fr-monthRow">
+          <div class="field"><span class="lbl">Option</span>
+            <select id="fr-monthMode" class="fm-sel"><option value="single">1 Month</option><option value="range">Range</option></select>
+          </div>
+          <div class="field"><span class="lbl" id="fr-lblFrom">Month</span><select id="fr-monthFrom" class="fm-sel"></select></div>
+          <div class="field"><span class="lbl">Year</span><select id="fr-yearFrom" class="fm-sel"></select></div>
+          <div class="field fm-to" id="fr-toBox" style="display:none;grid-column:2"><span class="lbl">To</span><select id="fr-monthTo" class="fm-sel"></select></div>
+          <div class="field fm-to" id="fr-toYearBox" style="display:none;grid-column:3"><span class="lbl">To year</span><select id="fr-yearTo" class="fm-sel"></select></div>
         </div>
+      </div>
+      <div class="fr-row2" style="grid-template-columns:1fr">
         <div class="field"><span class="lbl">Arrears (بقایا جات)</span><input type="text" inputmode="text" placeholder="0" id="fr-arrears"></div>
       </div>
 
@@ -5558,6 +5596,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
   function updateCounts(){
     document.getElementById("att-absentCount").textContent = getNames("absent").length;
     document.getElementById("att-leaveCount").textContent = getNames("leave").length;
+    renderPicker();
   }
 
   function renumber(type){
@@ -5565,7 +5604,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     [...list.querySelectorAll(".roll-no")].forEach((el,i)=>{el.textContent=i+1;});
   }
 
-  function addStudent(type){
+  function addStudent(type, preset, quiet){
     const list=document.getElementById("att-"+type+"List");
     const row=document.createElement("div");
     row.className="row";
@@ -5587,9 +5626,64 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
       renumber(type);
       updateCounts();
     });
-    input.focus();
+    if(preset) input.value = preset;
+    else if(!quiet) input.focus();
     updateCounts();
   }
+
+  /* ---------- pick absent / leave students from the class list (Google Sheet roster) ---------- */
+  var pickMode = "absent", pickList = [];
+  function escH(v){ return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+  function niceName(n){ return capitalizeWords(String(n).trim().toLowerCase()); }
+  function rowInput(type, key){
+    var all = [...document.querySelectorAll(".att-"+type)];
+    for(var i = 0; i < all.length; i++) if(all[i].value.trim().toLowerCase() === key) return all[i];
+    return null;
+  }
+  function dropName(type, key){
+    var inp = rowInput(type, key); if(!inp) return false;
+    inp.closest(".row").remove(); renumber(type);
+    if(!document.querySelector(".att-"+type)) addStudent(type, "", true);
+    updateCounts();
+    return true;
+  }
+  function putName(type, name){
+    var empty = [...document.querySelectorAll(".att-"+type)].find(function(x){ return !x.value.trim(); });
+    if(empty){ empty.value = name; updateCounts(); }
+    else addStudent(type, name);
+  }
+  function renderPicker(){
+    var box = document.getElementById("att-pick"), chips = document.getElementById("att-chips");
+    if(!box || !chips) return;
+    var cls = document.getElementById("att-className").value;
+    pickList = (window.PPHSRoster && cls) ? PPHSRoster.students(cls) : [];
+    if(!pickList.length){ box.style.display = "none"; return; }
+    box.style.display = "";
+    var ab = getNames("absent").map(function(x){ return x.toLowerCase(); });
+    var lv = getNames("leave").map(function(x){ return x.toLowerCase(); });
+    chips.innerHTML = pickList.map(function(s, i){
+      var n = niceName(s.name), k = n.toLowerCase();
+      var st = ab.indexOf(k) > -1 ? " abs" : (lv.indexOf(k) > -1 ? " lv" : "");
+      return '<button type="button" class="att-chip'+st+'" data-i="'+i+'"><i>'+escH(s.roll)+'</i>'+escH(n)+'</button>';
+    }).join("");
+  }
+  document.getElementById("att-chips").addEventListener("click", function(e){
+    var b = e.target.closest(".att-chip"); if(!b) return;
+    var s = pickList[+b.dataset.i]; if(!s) return;
+    var n = niceName(s.name), k = n.toLowerCase();
+    var other = pickMode === "absent" ? "leave" : "absent";
+    if(rowInput(pickMode, k)){ dropName(pickMode, k); return; }   /* tap again = undo */
+    if(rowInput(other, k)) dropName(other, k);                    /* move from the other list */
+    putName(pickMode, n);
+  });
+  document.querySelector(".att-seg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-m]"); if(!b) return;
+    pickMode = b.dataset.m;
+    [...this.querySelectorAll("button")].forEach(function(x){ x.classList.toggle("on", x === b); });
+  });
+  document.getElementById("att-className").addEventListener("change", renderPicker);
+  document.addEventListener("pphs-roster", renderPicker);
+  if(window.PPHSClasses) PPHSClasses.onChange(function(){ setTimeout(renderPicker, 0); });
 
   function requireClassSelected(){
     const sel=document.getElementById("att-className");
@@ -5715,8 +5809,64 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     return state;
   }
 
+  /* ---- month: one month, or from one month to another (with years) ---- */
+  var FR_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var FR_UR = ["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"];
+  var frMode = $("fr-monthMode"), frFrom = $("fr-monthFrom"), frTo = $("fr-monthTo"), frY1 = $("fr-yearFrom"), frY2 = $("fr-yearTo");
+  var frThisYear = new Date().getFullYear();
+  [frFrom, frTo].forEach(function (sel) {
+    sel.innerHTML = '<option value="">Select</option>' + FR_EN.map(function (m, i) { return '<option value="' + i + '">' + m.slice(0, 3) + '</option>'; }).join("");
+  });
+  [frY1, frY2].forEach(function (sel) {
+    var h = "";
+    for (var y = frThisYear - 2; y <= frThisYear + 2; y++) h += '<option value="' + y + '">' + y + '</option>';
+    sel.innerHTML = h; sel.value = String(frThisYear);
+  });
+  function frMonthParts() {
+    var a = frFrom.value, b = frTo.value, y1 = +frY1.value, y2 = +frY2.value;
+    if (frMode.value === "range") {
+      if (a !== "" && b !== "" && (a !== b || y1 !== y2)) return { a: +a, b: +b, y1: y1, y2: y2 };
+      if (a !== "") return { a: +a, y1: y1 };
+      if (b !== "") return { a: +b, y1: y2 };
+      return null;
+    }
+    return a !== "" ? { a: +a, y1: y1 } : null;
+  }
+  function frMonthEn() {
+    var m = frMonthParts(); if (!m) return "";
+    if (m.b === undefined) return FR_EN[m.a] + " " + m.y1;
+    return m.y1 === m.y2 ? FR_EN[m.a] + " - " + FR_EN[m.b] + " " + m.y1 : FR_EN[m.a] + " " + m.y1 + " - " + FR_EN[m.b] + " " + m.y2;
+  }
+  function frMonthUr() {
+    var m = frMonthParts(); if (!m) return "";
+    if (m.b === undefined) return FR_UR[m.a] + " " + m.y1;
+    return m.y1 === m.y2 ? FR_UR[m.a] + " سے " + FR_UR[m.b] + " " + m.y1 + " تک"
+                         : FR_UR[m.a] + " " + m.y1 + " سے " + FR_UR[m.b] + " " + m.y2 + " تک";
+  }
+  function frSyncMonthUi() {
+    var range = frMode.value === "range";
+    $("fr-toBox").style.display = range ? "" : "none";
+    $("fr-toYearBox").style.display = range ? "" : "none";
+    $("fr-lblFrom").textContent = range ? "From" : "Month";
+  }
+  function frMonthChanged() {
+    frSyncMonthUi();
+    $("fr-period").value = frMonthEn();
+    updateMessageIfAuto();
+    render();
+  }
+  function frMonthReset() {
+    frMode.value = "single"; frFrom.value = ""; frTo.value = "";
+    frY1.value = String(frThisYear); frY2.value = String(frThisYear);
+    frSyncMonthUi(); $("fr-period").value = "";
+  }
+  [frMode, frFrom, frTo, frY1, frY2].forEach(function (el) { el.addEventListener("change", frMonthChanged); });
+
   function buildDefaultMessage(feeState, hasArrears) {
-    var labels = FEE_TYPES.filter(function (f) { return feeState[f.id].checked; }).map(function (f) { return f.ur; });
+    var urMonth = frMonthUr();
+    var labels = FEE_TYPES.filter(function (f) { return feeState[f.id].checked; }).map(function (f) {
+      return (f.id === "monthly" && urMonth) ? f.ur + " (" + urMonth + ")" : f.ur;
+    });
     var phrase;
     if (labels.length === 0) phrase = "فیس";
     else if (labels.length === 1) phrase = labels[0];
@@ -5961,6 +6111,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
       $(id).value = "";
       try { clearFieldError($(id)); } catch (e) {}
     });
+    frMonthReset();
     FEE_TYPES.forEach(function (f) {
       $("fr-chk-" + f.id).checked = (f.id === "monthly");
       $("fr-amt-" + f.id).value = "";
@@ -7130,6 +7281,19 @@ showHome();
   var rosters = EMPTY_ROSTERS.data;
   var rosterOrder = EMPTY_ROSTERS.order.slice();
 
+  /* the Attendance tab reads the class list of students from here */
+  function rosterCanon(x){
+    var k = String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return ({playgroup:"pg", kindergarten:"kg", kinder:"kg"})[k] || k;
+  }
+  window.PPHSRoster = {
+    students: function(cls){
+      var want = rosterCanon(cls), key = null;
+      Object.keys(rosters || {}).forEach(function(k){ if(key === null && rosterCanon(k) === want) key = k; });
+      return key ? rosters[key].map(function(s){ return {roll:s.roll, name:s.name}; }) : [];
+    }
+  };
+
   /* ---------- Live roster from Google Sheet (Roll/Name/Father only) ----------
      The sheet is published as CSV with columns: Class, Roll Number, Name, Father Name.
      This is now the ONLY source of student rosters. On every load we try to fetch
@@ -7205,6 +7369,7 @@ showHome();
       loadClassRoster(state.cls);
     }
     render();
+    try{ document.dispatchEvent(new Event("pphs-roster")); }catch(e){}
   }
 
   function loadRostersFromSheet(){
