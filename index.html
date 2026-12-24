@@ -4918,7 +4918,10 @@ html[data-theme="ocean"] .oc-layer{display:block}
       </div>
       <div class="field"><span class="lbl">Residential Address</span><input type="text" id="ad-address" placeholder="Home address"></div>
       <div class="field"><span class="lbl">Mother Tongue / Language Spoken</span><input type="text" id="ad-tongue" placeholder="e.g. Pashto"></div>
-      <div class="field"><span class="lbl">Nationality</span><input type="text" id="ad-nation" value="Pakistani" placeholder="Nationality"></div>
+      <div class="field"><span class="lbl">Nationality</span>
+        <select id="ad-nation"><option value="" selected>Select</option><option value="Pakistani">Pakistani</option><option value="Other">Other</option></select>
+        <input type="text" id="ad-nation-other" placeholder="Type nationality" style="display:none; margin-top:8px">
+      </div>
       <div class="field"><span class="lbl">Passport Photo (optional)</span><input type="file" id="ad-photo" accept="image/*"></div>
     </div>
 
@@ -4930,7 +4933,7 @@ html[data-theme="ocean"] .oc-layer{display:block}
         <div class="field"><span class="lbl">Occupation</span><input type="text" id="ad-occupation" placeholder="Occupation"></div>
       </div>
       <div class="field"><span class="lbl">Relationship to Student</span>
-        <select id="ad-relation"><option value="Father" selected>Father</option><option value="Mother">Mother</option><option value="Guardian">Guardian</option></select>
+        <select id="ad-relation"><option value="" selected>Select</option><option value="Father">Father</option><option value="Mother">Mother</option><option value="Guardian">Guardian</option></select>
       </div>
     </div>
 
@@ -6180,6 +6183,13 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
   });
 
   function val(id){ var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; }
+  function nationVal(){ var n = val("ad-nation"); return n === "Other" ? val("ad-nation-other") : n; }
+  var natSel = document.getElementById("ad-nation");
+  if(natSel) natSel.addEventListener("change", function(){
+    var o = document.getElementById("ad-nation-other");
+    o.style.display = natSel.value === "Other" ? "" : "none";
+    if(natSel.value === "Other") o.focus();
+  });
   function fmtDate(d){ var p = (d || "").split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : (d || ""); }
   function fit(c, t, maxW){
     if(c.measureText(t).width <= maxW) return t;
@@ -6315,7 +6325,7 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
     c.fillStyle = "#333"; c.fillRect(avx, 512.5, X1 - avx, 1.5); c.fillRect(avx, 538.5, X1 - avx, 1.5);
 
     row("Mother Tongue / Language Spoken:", 575, val("ad-tongue"));
-    row("Nationality:", 610, val("ad-nation"));
+    row("Nationality:", 610, nationVal());
 
     row("Full Name:", 696, val("ad-father"));
     row("Contact:", 731, val("ad-contact"));
@@ -9835,68 +9845,6 @@ ov.addEventListener("click",function(e){
   snd(c.contains("dg-l")?"flip":c.contains("dg-t")?"slide":c.contains("dg-go")?"check":(k==="erase"||k==="back"||k==="clr")?"erase":c.contains("dg-n")||c.contains("dg-chip")?"place":"tap");
 },true);
 
-})();
-</script>
-<!-- ================= NEW VERSION POPUP (GitHub Pages) ================= -->
-<style>
-#updBar{position:fixed; inset:0; z-index:9500; display:flex; align-items:flex-end; justify-content:center; padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px); background:rgba(10,20,30,.45)}
-#updBar[hidden]{display:none}
-#updBar .box{width:100%; max-width:420px; background:#fff; color:#14202b; border-radius:22px; padding:18px 18px 16px; box-shadow:0 18px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit}
-#updBar b{display:block; font-size:18px; font-weight:800; margin-bottom:6px}
-#updBar p{margin:0 0 14px; font-size:14px; font-weight:600; opacity:.8; line-height:1.45}
-#updBar .row{display:flex; gap:10px}
-#updBar button{flex:1; border:0; border-radius:999px; padding:13px 10px; font:inherit; font-size:15px; font-weight:800; cursor:pointer; background:#eef1f5; color:#14202b}
-#updBar button.go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
-#updBar button:disabled{opacity:.6}
-</style>
-<div id="updBar" hidden role="dialog" aria-modal="true" aria-label="New version available">
-  <div class="box">
-    <b>&#128260; New version available</b>
-    <p>A new version of the app is ready. Tap Update now to get it. It updates by itself.</p>
-    <div class="row"><button type="button" id="updLater">Later</button><button type="button" class="go" id="updGo">Update now</button></div>
-  </div>
-</div>
-<script>
-/* Checks GitHub Pages for a newer app every time the app opens or comes back to the screen.
-   The popup keeps coming back until Update now is tapped. */
-(function(){
-  var KEY = "pphs-app-sig", busy = false, pending = "", last = 0;
-  var bar = document.getElementById("updBar"), go = document.getElementById("updGo");
-  if(!bar || !window.fetch || !/^https?:$/.test(location.protocol)) return;
-  var url = location.origin + location.pathname;
-  function sigOf(r){
-    var e = r.headers.get("etag"), m = r.headers.get("last-modified"), l = r.headers.get("content-length");
-    return e ? e : (m ? m + "|" + (l || "") : "");
-  }
-  function check(){
-    if(busy || !navigator.onLine) return;
-    busy = true; last = Date.now();
-    fetch(url, {method:"HEAD", cache:"no-store"}).then(function(r){
-      busy = false;
-      if(!r.ok) return;
-      var sig = sigOf(r); if(!sig) return;
-      var old = null; try{ old = localStorage.getItem(KEY); }catch(e){}
-      if(!old){ try{ localStorage.setItem(KEY, sig); }catch(e){} return; }
-      if(old !== sig){ pending = sig; bar.hidden = false; }
-    }).catch(function(){ busy = false; });
-  }
-  function finish(){
-    try{ localStorage.setItem(KEY, pending); }catch(e){}
-    location.reload();
-  }
-  go.addEventListener("click", function(){
-    go.disabled = true; go.textContent = "Updating...";
-    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
-    if(sw){
-      navigator.serviceWorker.addEventListener("message", function(e){ if(e.data && e.data.type === "UPDATED") finish(); });
-      sw.postMessage({type:"APPLY_UPDATE"});
-      setTimeout(finish, 8000);
-    } else finish();
-  });
-  document.getElementById("updLater").addEventListener("click", function(){ bar.hidden = true; });
-  window.addEventListener("load", function(){ setTimeout(check, 1500); });
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - last > 30000) check(); });
-  window.addEventListener("online", check);
 })();
 </script>
 <script>
