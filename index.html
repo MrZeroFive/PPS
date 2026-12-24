@@ -170,6 +170,7 @@ const APP_CONFIG = {
     bind("att-className", '<option value="" disabled selected>Select class</option>');
     bind("hw-class", '<option value="" selected disabled>Select class</option>');
     bind("reg-cls", '<option value="">Select class</option>');
+    bind("ad-class", '<option value="" selected>Select class</option>');
     refresh();
   });
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - lastTry > 120000) refresh(); });
@@ -189,7 +190,6 @@ const APP_CONFIG = {
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
 <title>PPHS</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -779,90 +779,6 @@ input[readonly]{color:var(--ink-soft)}
 .adm-row3{display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px}
 @media(max-width:430px){ .adm-row3{grid-template-columns:1fr} }
 .adm-row3 .lbl-sm{font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; font-weight:700; margin:0 0 6px; opacity:.75}
-
-/* Hidden designed admission PDF template (screen-only hidden, shown on print) */
-#admpdf-template{display:none}
-#admpdf-page{
-  width:210mm; min-height:297mm; background:#ffffff;
-  font-family:'PT Serif','Georgia','Times New Roman',serif; color:#2b2b2b; position:relative;
-  letter-spacing:normal !important; word-spacing:normal !important; text-align:left;
-}
-#admpdf-page *{letter-spacing:normal !important; word-spacing:normal !important}
-#admpdf-page .admpdf-border-frame{
-  position:absolute; top:8mm; left:8mm; right:8mm; bottom:8mm;
-  border:3px double #0b3d2e; pointer-events:none;
-}
-#admpdf-page .admpdf-border-frame::before{
-  content:""; position:absolute; top:6px; left:6px; right:6px; bottom:6px; border:1px solid #c9a24b;
-}
-#admpdf-page .admpdf-content{position:relative; padding:20mm 17mm 16mm 17mm}
-#admpdf-page .admpdf-header{
-  text-align:center; padding-bottom:12px; border-bottom:3px solid #0b3d2e; margin-bottom:10px;
-}
-#admpdf-page .admpdf-school-name{
-  font-size:29px; letter-spacing:2px; color:#0b3d2e; font-weight:bold; text-transform:uppercase;
-}
-#admpdf-page .admpdf-school-tagline{
-  font-size:11px; color:#7a6a3c; letter-spacing:3px; margin-top:4px; text-transform:uppercase;
-}
-#admpdf-page .admpdf-title{text-align:center; margin:18px 0 22px 0}
-#admpdf-page .admpdf-title span{
-  display:inline-block; background:#062e1a; color:#ffffff; padding:9px 40px;
-  font-size:19px; letter-spacing:3.5px; font-weight:bold; border-radius:3px; text-transform:uppercase;
-}
-#admpdf-page .admpdf-top-row{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px}
-#admpdf-page .admpdf-date-field{font-size:14px; padding-top:4px}
-#admpdf-page .admpdf-date-field .val{display:inline-block; border-bottom:1px dotted #555; min-width:160px; margin-left:6px; padding-bottom:2px}
-#admpdf-page .admpdf-photo-box{display:none}
-#admpdf-page .admpdf-section{margin-bottom:22px}
-#admpdf-page .admpdf-section-title{
-  background:#062e1a; color:#ffffff;
-  padding:7px 14px; font-size:13.5px; letter-spacing:2px; text-transform:uppercase; font-weight:bold;
-  border-radius:3px; margin-bottom:14px;
-  -webkit-print-color-adjust:exact; print-color-adjust:exact;
-}
-#admpdf-page .admpdf-section-title::before{content:"\2756"; margin-right:8px; color:#c9a24b}
-#admpdf-page .admpdf-form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; padding:0 6px}
-#admpdf-page .admpdf-field{display:flex; align-items:flex-end; font-size:14px}
-#admpdf-page .admpdf-field .label{white-space:nowrap; font-weight:bold; color:#0b3d2e; margin-right:8px}
-#admpdf-page .admpdf-field .val{flex:1; border-bottom:1px dotted #666; min-height:20px; padding-bottom:2px}
-#admpdf-page .admpdf-field.wide{grid-column:1 / -1}
-#admpdf-page .admpdf-academic-table{width:100%; border-collapse:collapse; font-size:13.5px}
-#admpdf-page .admpdf-academic-table th{
-  text-align:left; padding:9px 12px; background:#062e1a; color:#ffffff; font-weight:bold;
-  text-transform:uppercase; font-size:11px; letter-spacing:.5px;
-  -webkit-print-color-adjust:exact; print-color-adjust:exact;
-}
-#admpdf-page .admpdf-academic-table td{padding:10px 12px; border-bottom:1px solid #ddd}
-#admpdf-page .admpdf-academic-table tr:nth-child(even) td{background:#faf8f2}
-#admpdf-page .admpdf-declaration{
-  margin-top:18px; font-size:12.5px; color:#444; border-top:1px dashed #999; padding-top:14px; line-height:1.8;
-}
-#admpdf-page .admpdf-rules{
-  margin-top:6px;
-}
-#admpdf-page .admpdf-rules-text{
-  direction:rtl; text-align:right;
-  font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;
-  font-size:15px; line-height:2.3; color:#222;
-}
-#admpdf-page .admpdf-rules-text, #admpdf-page .admpdf-rules-text *{
-  word-spacing:normal !important; letter-spacing:normal !important;
-}
-#admpdf-page .admpdf-rules-text p{margin:0 0 12px 0}
-#admpdf-page .admpdf-rules-text p b{color:#062e1a}
-#admpdf-page .admpdf-signatures{display:flex; justify-content:space-between; margin-top:36px; font-size:13.5px}
-#admpdf-page .admpdf-sign-box{text-align:center; width:40%}
-#admpdf-page .admpdf-sign-line{border-bottom:1px solid #333; height:46px; margin-bottom:7px}
-#admpdf-page .admpdf-footer{
-  margin-top:20px; text-align:center; font-size:10px; color:#8a8a8a;
-  border-top:1px solid #ddd; padding-top:8px; letter-spacing:1px;
-}
-#admpdf-page .admpdf-corner{position:absolute; width:24px; height:24px; border:2px solid #c9a24b}
-#admpdf-page .admpdf-cf-tl{top:10mm; left:10mm; border-right:none; border-bottom:none}
-#admpdf-page .admpdf-cf-tr{top:10mm; right:10mm; border-left:none; border-bottom:none}
-#admpdf-page .admpdf-cf-bl{bottom:10mm; left:10mm; border-right:none; border-top:none}
-#admpdf-page .admpdf-cf-br{bottom:10mm; right:10mm; border-left:none; border-top:none}
 
 /* ---------- Print (Fee Receipt & Admission) ---------- */
 @media print{
@@ -4974,15 +4890,21 @@ html[data-theme="ocean"] .oc-layer{display:block}
     <div class="card no-print">
       <div class="head-row">
         <h1 id="admissionTitle" class="panel-title" aria-label="ADMISSION"></h1>
-        <span class="subtitle">PPS ADMISSION FORM</span>
+        <span class="subtitle">PPHS ADMISSION FORM</span>
       </div>
       <p class="panel-desc">Fill in the student's details, then generate the designed admission PDF.</p>
     </div>
 
     <div class="card no-print">
       <div class="section-title">Student Information</div>
-      <div class="field"><span class="lbl">Date</span><input type="date" id="ad-date" placeholder="Admission date"></div>
-      <div class="field"><span class="lbl">Name</span><input type="text" id="ad-name" placeholder="Student's full name"></div>
+      <div class="actions-row">
+        <div class="field"><span class="lbl">Date</span><input type="date" id="ad-date" placeholder="Admission date"></div>
+        <div class="field"><span class="lbl">Admission No.</span><input type="text" id="ad-admno" inputmode="text" placeholder="e.g. 1042"></div>
+      </div>
+      <div class="field"><span class="lbl">Class</span>
+        <select id="ad-class"><option value="" selected>Select class</option></select>
+      </div>
+      <div class="field"><span class="lbl">Full Name</span><input type="text" id="ad-name" placeholder="Student's full name"></div>
       <div class="actions-row">
         <div class="field"><span class="lbl">Date of Birth</span><input type="date" id="ad-dob" placeholder="Date of birth"></div>
         <div class="field">
@@ -4991,18 +4913,24 @@ html[data-theme="ocean"] .oc-layer{display:block}
             <option value="" disabled selected>Select</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
-            <option value="Other">Other</option>
           </select>
         </div>
       </div>
-      <div class="field"><span class="lbl">Address</span><input type="text" id="ad-address" placeholder="Home address"></div>
+      <div class="field"><span class="lbl">Residential Address</span><input type="text" id="ad-address" placeholder="Home address"></div>
+      <div class="field"><span class="lbl">Mother Tongue / Language Spoken</span><input type="text" id="ad-tongue" placeholder="e.g. Pashto"></div>
+      <div class="field"><span class="lbl">Nationality</span><input type="text" id="ad-nation" value="Pakistani" placeholder="Nationality"></div>
+      <div class="field"><span class="lbl">Passport Photo (optional)</span><input type="file" id="ad-photo" accept="image/*"></div>
     </div>
 
     <div class="card no-print">
-      <div class="section-title">Parents Information</div>
+      <div class="section-title">Parent's Information</div>
+      <div class="field"><span class="lbl">Full Name</span><input type="text" id="ad-father" placeholder="Parent / guardian full name"></div>
       <div class="actions-row">
-        <div class="field"><span class="lbl">Father Name</span><input type="text" id="ad-father" placeholder="Father's name"></div>
         <div class="field"><span class="lbl">Contact</span><input type="text" id="ad-contact" inputmode="text" autocomplete="off" placeholder="Contact number"></div>
+        <div class="field"><span class="lbl">Occupation</span><input type="text" id="ad-occupation" placeholder="Occupation"></div>
+      </div>
+      <div class="field"><span class="lbl">Relationship to Student</span>
+        <select id="ad-relation"><option value="Father" selected>Father</option><option value="Mother">Mother</option><option value="Guardian">Guardian</option></select>
       </div>
     </div>
 
@@ -5255,94 +5183,6 @@ html[data-theme="ocean"] .oc-layer{display:block}
 
 <!-- ============ MARKS SHEET: PDF print pages (built by script; one .page per 30 rows) ============ -->
 <div id="printArea"></div>
-
-<!-- ============ DESIGNED ADMISSION PDF TEMPLATE (only appears when printing) ============ -->
-<div id="admpdf-template">
-  <div id="admpdf-page">
-    <div class="admpdf-border-frame"></div>
-    <div class="admpdf-corner admpdf-cf-tl"></div>
-    <div class="admpdf-corner admpdf-cf-tr"></div>
-    <div class="admpdf-corner admpdf-cf-bl"></div>
-    <div class="admpdf-corner admpdf-cf-br"></div>
-
-    <div class="admpdf-content">
-      <div class="admpdf-header">
-        <div class="admpdf-school-name" data-cfg="schoolName">Punjkora Public High School</div>
-        <div class="admpdf-school-tagline">Excellence in Education Since Establishment</div>
-      </div>
-
-      <div class="admpdf-title"><span>Admission Form</span></div>
-
-      <div class="admpdf-top-row">
-        <div class="admpdf-date-field">Date: <span class="val" id="admpdf-out-date">&nbsp;</span></div>
-      </div>
-
-      <div class="admpdf-section">
-        <div class="admpdf-section-title">Student Information</div>
-        <div class="admpdf-form-grid">
-          <div class="admpdf-field wide"><span class="label">Name:</span><span class="val" id="admpdf-out-name">&nbsp;</span></div>
-          <div class="admpdf-field"><span class="label">Date of Birth:</span><span class="val" id="admpdf-out-dob">&nbsp;</span></div>
-          <div class="admpdf-field"><span class="label">Gender:</span><span class="val" id="admpdf-out-gender">&nbsp;</span></div>
-          <div class="admpdf-field wide"><span class="label">Address:</span><span class="val" id="admpdf-out-address">&nbsp;</span></div>
-        </div>
-      </div>
-
-      <div class="admpdf-section">
-        <div class="admpdf-section-title">Parents Information</div>
-        <div class="admpdf-form-grid">
-          <div class="admpdf-field"><span class="label">Father Name:</span><span class="val" id="admpdf-out-father">&nbsp;</span></div>
-          <div class="admpdf-field"><span class="label">Contact:</span><span class="val" id="admpdf-out-contact">&nbsp;</span></div>
-        </div>
-      </div>
-
-      <div class="admpdf-section">
-        <div class="admpdf-section-title">Previous Academic Records</div>
-        <table class="admpdf-academic-table">
-          <thead>
-            <tr><th>School Name</th><th>Class</th><th>Year</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td id="admpdf-out-school1">&nbsp;</td>
-              <td id="admpdf-out-class1">&nbsp;</td>
-              <td id="admpdf-out-year1">&nbsp;</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="admpdf-declaration">
-        I hereby declare that the information provided above is true and correct to the best of my knowledge.
-        I understand that any false information may result in the cancellation of admission.
-      </div>
-
-      <div class="admpdf-section admpdf-rules">
-        <div class="admpdf-section-title">Rules &amp; Undertaking</div>
-        <div class="admpdf-rules-text">
-          <p><b>فیس کی ادائیگی:</b> میں اس بات کا پابند ہوں کہ اپنے بچے کی ماہانہ فیس اور دیگر واجبات مقررہ وقت پر ادا کروں گا/گی۔</p>
-          <p><b>نظم و ضبط:</b> میں اس بات سے اتفاق کرتا/کرتی ہوں کہ میرا بچہ اسکول کے تمام قواعد و ضوابط کی پابندی کرے گا اور اساتذہ، عملے اور دیگر طلبہ کے ساتھ احترام سے پیش آئے گا۔</p>
-          <p><b>خلافِ ضابطہ:</b> اگر میرا بچہ اسکول کے قواعد کی سنگین خلاف ورزی، بدتمیزی، لڑائی جھگڑے یا کسی غیر مناسب/نقصان دہ سرگرمی میں ملوث پایا گیا تو اسکول کے مقررہ ضوابط کے مطابق تادیبی کارروائی کی جا سکتی ہے۔</p>
-          <p><b>والدین کی ذمہ داری:</b> میں یقین دلاتا/دلاتی ہوں کہ اسکول کے ساتھ مکمل تعاون کروں گا/گی اور اپنے بچے کی تعلیمی کارکردگی، حاضری اور نظم و ضبط کے حوالے سے اسکول کی ہدایات پر عمل کروں گا/گی۔</p>
-        </div>
-      </div>
-
-      <div class="admpdf-signatures">
-        <div class="admpdf-sign-box">
-          <div class="admpdf-sign-line"></div>
-          Parent / Guardian Signature
-        </div>
-        <div class="admpdf-sign-box">
-          <div class="admpdf-sign-line"></div>
-          Principal Signature
-        </div>
-      </div>
-
-      <div class="admpdf-footer">
-        <span data-cfg="schoolNameUpper">PUNJKORA PUBLIC HIGH SCHOOL</span> &nbsp;&bull;&nbsp; Admission Office &nbsp;&bull;&nbsp; This form is valid only when duly signed and stamped.
-      </div>
-    </div>
-  </div>
-</div>
 
 <script>
 /* ============================================================
@@ -6319,100 +6159,221 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
 })();
 
 /* ============================================================
-   ADMISSION TAB — reuses the designed A4 admission PDF template
+   ADMISSION TAB - the form is drawn straight onto a canvas (fast, < 1 second)
+   and saved as an A4 PDF with jsPDF.
    ============================================================ */
 (function(){
-  function admVal(id, fallback){
-    var el = document.getElementById(id);
-    var v = el ? el.value : "";
-    return v && v.trim() !== "" ? v : (fallback || "\u00A0");
+  var FONT = "Outfit, Poppins, 'Segoe UI', Arial, sans-serif";
+  var NAVY = "#2b1a8a", CYAN = "#1ab9f0", INK = "#1a1a6e";
+  var W = 794, H = 1123, X0 = 64, X1 = 730, SCALE = 2;
+  var photoImg = null, logoImg = null;
+
+  /* logo + photo are prepared in advance so the PDF is instant */
+  (function(){ var im = new Image(); im.onload = function(){ logoImg = im; }; im.src = "./icons/icon-192.png"; })();
+  var photoInput = document.getElementById("ad-photo");
+  if(photoInput) photoInput.addEventListener("change", function(){
+    var f = photoInput.files && photoInput.files[0];
+    photoImg = null; if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){ var im = new Image(); im.onload = function(){ photoImg = im; }; im.src = String(fr.result || ""); };
+    fr.readAsDataURL(f);
+  });
+
+  function val(id){ var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; }
+  function fmtDate(d){ var p = (d || "").split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : (d || ""); }
+  function fit(c, t, maxW){
+    if(c.measureText(t).width <= maxW) return t;
+    while(t.length > 1 && c.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1);
+    return t + "\u2026";
   }
-  function admFormatDate(dstr){
-    if (!dstr) return "\u00A0";
-    var parts = dstr.split("-");
-    if (parts.length !== 3) return dstr;
-    return parts[2] + "-" + parts[1] + "-" + parts[0];
-  }
-  function fillTemplate(){
-    document.getElementById("admpdf-out-date").textContent = admFormatDate(document.getElementById("ad-date").value);
-    document.getElementById("admpdf-out-name").textContent = admVal("ad-name");
-    document.getElementById("admpdf-out-dob").textContent = admFormatDate(document.getElementById("ad-dob").value);
-    document.getElementById("admpdf-out-gender").textContent = admVal("ad-gender");
-    document.getElementById("admpdf-out-address").textContent = admVal("ad-address");
-    document.getElementById("admpdf-out-father").textContent = admVal("ad-father");
-    document.getElementById("admpdf-out-contact").textContent = admVal("ad-contact");
-    document.getElementById("admpdf-out-school1").textContent = admVal("ad-school1");
-    document.getElementById("admpdf-out-class1").textContent = admVal("ad-class1");
-    document.getElementById("admpdf-out-year1").textContent = admVal("ad-year1");
+  function wrapLines(c, t, maxW, maxLines){
+    var words = t.split(/\s+/), lines = [], cur = "", i;
+    for(i = 0; i < words.length; i++){
+      var test = cur ? cur + " " + words[i] : words[i];
+      if(c.measureText(test).width <= maxW || !cur) cur = test;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    if(cur) lines.push(cur);
+    if(lines.length > maxLines){ lines = lines.slice(0, maxLines); lines[maxLines-1] = fit(c, lines[maxLines-1] + " \u2026", maxW); }
+    return lines;
   }
 
-  // NOTE: We deliberately do NOT use window.print()/@media print for the
-  // admission PDF anymore. On many mobile Chrome / WebView setups the
-  // print pipeline snapshots a blank page for this A4 template no matter
-  // how the timing is tuned. Instead we rasterize the template directly
-  // with html2canvas and build a PDF with jsPDF, then trigger a normal
-  // file download — this sidesteps the browser print pipeline entirely.
+  function draw(){
+    var cv = document.createElement("canvas"); cv.width = W * SCALE; cv.height = H * SCALE;
+    var c = cv.getContext("2d"); c.scale(SCALE, SCALE);
+    c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+
+    /* ---- header waves ---- */
+    c.fillStyle = NAVY; c.fill(new Path2D("M0 178 C 230 98 540 84 794 168 L794 278 C 540 196 240 208 0 286 Z"));
+    c.fillStyle = CYAN;
+    c.fill(new Path2D("M0 290 C 250 214 540 214 794 292 C 560 238 250 244 0 304 Z"));
+    c.fill(new Path2D("M560 300 C 640 280 720 282 794 306 C 720 296 650 296 590 312 Z"));
+
+    /* ---- logo + school name ---- */
+    if(logoImg){
+      c.save(); c.beginPath(); c.arc(78, 66, 38, 0, Math.PI * 2); c.clip();
+      c.drawImage(logoImg, 40, 28, 76, 76); c.restore();
+    }
+    c.font = "800 58px " + FONT;
+    var w1 = c.measureText("PPHS ").width, w2 = c.measureText("BALAMBAT").width, sx = W / 2 - (w1 + w2) / 2;
+    c.fillStyle = NAVY; c.fillText("PPHS ", sx, 82);
+    c.fillStyle = "#12b5ea"; c.fillText("BALAMBAT", sx + w1, 82);
+
+    /* ---- "ADMISSION FORM" on a gentle arch ---- */
+    (function(){
+      var text = "ADMISSION FORM", size = 50, R = 1500, gap = 4, cx = 306, base = 208, rot = -4, i, ws = [], total = 0;
+      c.font = "800 " + size + "px " + FONT;
+      for(i = 0; i < text.length; i++){ var w = c.measureText(text[i]).width + (text[i] === " " ? gap * 2 : gap); ws.push(w); total += w; }
+      c.save(); c.translate(cx, base); c.rotate(rot * Math.PI / 180); c.translate(0, R);
+      var s = -total / 2;
+      for(i = 0; i < text.length; i++){
+        var deg = ((s + ws[i] / 2) / R) * 180 / Math.PI;
+        c.save(); c.rotate(deg * Math.PI / 180); c.translate(-ws[i] / 2, -R - size * 0.9);
+        c.fillStyle = "rgba(8,0,70,.35)"; c.fillText(text[i], 0, size * 0.8 + 3);
+        c.fillStyle = "#2cc4ff"; c.fillText(text[i], 0, size * 0.8);
+        c.restore(); s += ws[i];
+      }
+      c.restore();
+    })();
+
+    /* ---- passport photo box ---- */
+    c.fillStyle = "#fff"; c.fillRect(632, 108, 124, 156);
+    if(photoImg){
+      var pw = photoImg.width, ph = photoImg.height, bw = 116, bh = 148, k = Math.max(bw / pw, bh / ph);
+      c.save(); c.beginPath(); c.rect(636, 112, bw, bh); c.clip();
+      c.drawImage(photoImg, 636 + (bw - pw * k) / 2, 112 + (bh - ph * k) / 2, pw * k, ph * k); c.restore();
+    } else {
+      c.fillStyle = "#9b9b9b"; c.font = "800 23px " + FONT; c.textAlign = "center";
+      c.fillText("passport", 694, 182); c.fillText("image", 694, 208); c.textAlign = "left";
+    }
+    c.strokeStyle = CYAN; c.lineWidth = 4; c.strokeRect(634, 110, 120, 152);
+
+    /* ---- Date / Class / Admission No ---- */
+    c.fillStyle = "#111"; c.font = "400 17px " + FONT;
+    c.fillText("Date:", X0, 314);
+    var ux = X0 + c.measureText("Date:").width + 6;
+    c.font = "700 17px " + FONT; c.fillStyle = INK; c.fillText(fit(c, fmtDate(val("ad-date")), 158), ux + 6, 314);
+    c.setLineDash([2, 2]); c.strokeStyle = "#333"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(ux, 320); c.lineTo(ux + 170, 320); c.stroke();
+    c.font = "400 17px " + FONT; c.fillStyle = "#111";
+    var cxl = ux + 170 + 14; c.fillText("Class:", cxl, 314);
+    var ux2 = cxl + c.measureText("Class:").width + 6;
+    c.font = "700 17px " + FONT; c.fillStyle = INK; c.fillText(fit(c, val("ad-class"), 158), ux2 + 6, 314);
+    c.beginPath(); c.moveTo(ux2, 320); c.lineTo(ux2 + 170, 320); c.stroke(); c.setLineDash([]);
+
+    c.font = "400 17px " + FONT; c.fillStyle = "#111"; c.fillText("Admission No.:", X0, 350);
+    var bx = X0 + c.measureText("Admission No.:").width + 8;
+    c.strokeStyle = "#222"; c.lineWidth = 2; c.strokeRect(bx + 1, 330, 198, 28);
+    c.font = "700 17px " + FONT; c.fillStyle = INK; c.fillText(fit(c, val("ad-admno"), 180), bx + 10, 351);
+
+    /* ---- section bars ---- */
+    function bar(y, text, bg, fg){
+      c.fillStyle = bg; c.fillRect(266, y, 262, 39);
+      c.fillStyle = fg; c.font = "800 15px " + FONT; c.textAlign = "center"; c.fillText(text, 397, y + 25); c.textAlign = "left";
+    }
+    bar(369, "STUDENT'S INFORMATION", CYAN, NAVY);
+    bar(620, "PARENT'S INFORMATION", NAVY, "#2ec2ff");
+    bar(811, "PREVIOUS ACADEMIC RECORDS", CYAN, NAVY);
+
+    /* ---- ruled rows: label, value, line ---- */
+    function row(label, ub, value, endX, lx){
+      lx = lx || X0;
+      c.font = "400 16.5px " + FONT; c.fillStyle = "#111"; c.fillText(label, lx, ub - 7);
+      var vx = lx + c.measureText(label).width + 8;
+      if(endX === undefined) endX = X1;
+      c.font = "700 16.5px " + FONT; c.fillStyle = INK; c.fillText(fit(c, value, endX - vx - 12), vx + 6, ub - 7);
+      c.fillStyle = "#333"; c.fillRect(vx, ub - 1.5, endX - vx, 1.5);
+      return vx;
+    }
+    row("Full Name:", 445, val("ad-name"));
+
+    /* date of birth + gender */
+    c.font = "400 16.5px " + FONT;
+    var dvx = X0 + c.measureText("Date of Birth:").width + 8;
+    row("Date of Birth:", 480, fmtDate(val("ad-dob")), dvx + 190);
+    (function(){
+      var gx = dvx + 190 + 26, g = val("ad-gender").toLowerCase();
+      c.font = "400 16.5px " + FONT; c.fillStyle = "#111"; c.fillText("Gender:", gx, 472);
+      var x = gx + c.measureText("Gender:").width + 8;
+      [["Male", g === "male"], ["Female", g === "female"]].forEach(function(o){
+        c.strokeStyle = "#333"; c.lineWidth = 2; c.strokeRect(x + 1, 459, 17, 17);
+        if(o[1]){
+          c.strokeStyle = INK; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round";
+          c.beginPath(); c.moveTo(x + 4.5, 468); c.lineTo(x + 8.5, 472.5); c.lineTo(x + 15.5, 462); c.stroke(); c.lineCap = "butt";
+        }
+        c.font = "400 16.5px " + FONT; c.fillStyle = "#111";
+        c.fillText(o[0], x + 19 + 6, 472); x += 19 + 6 + c.measureText(o[0]).width + 8;
+      });
+    })();
+
+    /* residential address: two ruled lines */
+    c.font = "400 16.5px " + FONT; c.fillStyle = "#111"; c.fillText("Residential Address:", X0, 508);
+    var avx = X0 + c.measureText("Residential Address:").width + 8;
+    c.font = "700 16.5px " + FONT; c.fillStyle = INK;
+    wrapLines(c, val("ad-address"), X1 - avx - 12, 2).forEach(function(l, i){ c.fillText(l, avx + 6, 508 + i * 26); });
+    c.fillStyle = "#333"; c.fillRect(avx, 512.5, X1 - avx, 1.5); c.fillRect(avx, 538.5, X1 - avx, 1.5);
+
+    row("Mother Tongue / Language Spoken:", 575, val("ad-tongue"));
+    row("Nationality:", 610, val("ad-nation"));
+
+    row("Full Name:", 696, val("ad-father"));
+    row("Contact:", 731, val("ad-contact"));
+    row("Occupation:", 766, val("ad-occupation"));
+    row("Relationship to Student:", 801, val("ad-relation"));
+
+    row("School Name:", 887, val("ad-school1"));
+    /* class + year share one line */
+    c.font = "400 16.5px " + FONT;
+    var l1 = c.measureText("Class:").width, l2 = c.measureText("Year:").width, half = (666 - l1 - l2 - 46) / 2;
+    var cEnd = X0 + l1 + 8 + half;
+    row("Class:", 922, val("ad-class1"), cEnd);
+    row("Year:", 922, val("ad-year1"), X1, cEnd + 22);
+
+    /* ---- declaration + signatures ---- */
+    c.fillStyle = "#111"; c.textAlign = "center";
+    c.font = "800 18px " + FONT; c.fillText("DECLARATION", 397, 952);
+    c.font = "italic 400 13.5px " + FONT;
+    c.fillText("I hereby accept to obey all the rules and regulations of the institution", 397, 975);
+    c.fillText("and fully responsible for violating the rules.", 397, 994);
+    c.fillStyle = "#333"; c.fillRect(64, 1007.5, 230, 1.5); c.fillRect(500, 1007.5, 230, 1.5);
+    c.fillStyle = "#111"; c.font = "italic 400 14.5px " + FONT;
+    c.fillText("Parent's Signature", 179, 1029); c.fillText("Authorised Signature", 615, 1029);
+    c.textAlign = "left";
+
+    /* ---- bottom waves ---- */
+    c.save(); c.translate(0, H - 78);
+    c.fillStyle = CYAN; c.fill(new Path2D("M0 40 C 200 6 420 70 794 18 L794 78 L0 78 Z"));
+    c.fillStyle = NAVY; c.fill(new Path2D("M0 58 C 240 30 480 82 794 44 L794 78 L0 78 Z"));
+    c.restore();
+    return cv;
+  }
+  window.__admDraw = draw;   /* handy for testing */
+
   window.generateAdmissionPdf = function(){
-    try{ fillTemplate(); }catch(e){ /* keep going even if a field lookup fails */ }
-
-    if (typeof html2canvas === "undefined" || !window.jspdf) {
+    if(!window.jspdf){
       alert("PDF library load nahi ho saki. Internet connection check karein aur dobara koshish karein.");
       return;
     }
-
-    var tpl = document.getElementById("admpdf-page");
-    var wrapper = document.getElementById("admpdf-template");
-
-    // Temporarily reveal the (normally print-only, display:none) template
-    // off-screen so html2canvas can measure & rasterize it.
-    var prevCssText = wrapper.style.cssText;
-    wrapper.style.cssText = "display:block !important; position:fixed; top:0; left:-10000px; z-index:-1;";
-
     var btn = document.querySelector('[onclick="generateAdmissionPdf()"]');
-    var prevBtnText = btn ? btn.innerHTML : null;
-    if (btn) { btn.innerHTML = ico("hourglass") + " Generating..."; btn.disabled = true; }
-
-    function restore(){
-      wrapper.style.cssText = prevCssText;
-      if (btn) { btn.innerHTML = prevBtnText; btn.disabled = false; }
-    }
-
-    // Wait for webfonts (PT Serif, Noto Nastaliq Urdu, etc.) to be fully
-    // loaded before capturing. If html2canvas rasterizes text before a
-    // webfont has finished loading, the browser silently falls back to a
-    // substitute system font that html2canvas measures differently than
-    // it actually renders — that mismatch is what was causing uneven
-    // word spacing. document.fonts.ready guarantees fonts are ready.
-    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-
+    var prev = btn ? btn.innerHTML : null;
+    if(btn){ btn.innerHTML = ico("hourglass") + " Generating..."; btn.disabled = true; }
+    function restore(){ if(btn){ btn.innerHTML = prev; btn.disabled = false; } }
+    var fontsReady = (document.fonts && document.fonts.load)
+      ? Promise.race([
+          Promise.all(["400 17px Outfit", "700 17px Outfit", "800 20px Outfit", "italic 400 14px Outfit"].map(function(f){ return document.fonts.load(f); })),
+          new Promise(function(r){ setTimeout(r, 1200); })
+        ])
+      : Promise.resolve();
     fontsReady.then(function(){
-      // Two animation frames ensure the browser has actually laid out and
-      // painted the revealed template before we capture it.
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){
-          html2canvas(tpl, { scale: 2, useCORS: true, backgroundColor: "#ffffff", letterRendering: false }).then(function(canvas){
-            var imgData = canvas.toDataURL("image/jpeg", 0.95);
-            var pdf = new window.jspdf.jsPDF("p", "mm", "a4");
-            var pageWidth = 210, pageHeight = 297;
-            var imgWidth = pageWidth;
-            var imgHeight = canvas.height * imgWidth / canvas.width;
-            if (imgHeight > pageHeight) {
-              imgHeight = pageHeight;
-              imgWidth = canvas.width * imgHeight / canvas.height;
-            }
-            var x = (pageWidth - imgWidth) / 2;
-            var y = 0;
-            pdf.addImage(imgData, "JPEG", x, y, imgWidth, imgHeight);
-            var studentName = (document.getElementById("ad-name").value || "Admission-Form").trim().replace(/\s+/g, "_") || "Admission-Form";
-            pdf.save(studentName + "-Admission-Form.pdf");
-          }).catch(function(err){
-            alert("PDF generate karte waqt masla aaya. Dobara koshish karein.");
-          }).finally(function(){
-            restore();
-          });
-        });
-      });
-    });
+      var cv = draw();
+      var pdf = new window.jspdf.jsPDF("p", "mm", "a4");
+      pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      var name = (val("ad-name") || "Admission-Form").replace(/\s+/g, "_") || "Admission-Form";
+      pdf.save(name + "-Admission-Form.pdf");
+    }).catch(function(){
+      alert("PDF generate karte waqt masla aaya. Dobara koshish karein.");
+    }).then(restore);
   };
 })();
 
