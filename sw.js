@@ -1,8 +1,6 @@
 /* PPHS school app - service worker
-   - The app opens instantly (and offline) from the copy saved on the phone.
-   - It never replaces itself silently: the page asks "New version available - Update"
-     and only when the user taps Update does this worker fetch the new files.
-   You do NOT need to change anything in this file for a new app version. */
+   - Opens the newest version of the app whenever there is internet (no popup, no clicking).
+   - If there is no internet (or it is very slow) the last saved copy on the phone opens, so the app still works offline. */
 var CACHE = "pphs-app-cache";
 var SHELL = ["./", "./index.html", "./manifest.json"];
 
@@ -26,38 +24,37 @@ self.addEventListener("activate", function (e) {
   );
 });
 
-/* the page sends APPLY_UPDATE when the user taps "Update now" */
-self.addEventListener("message", function (e) {
-  if (!e.data || e.data.type !== "APPLY_UPDATE") return;
-  var src = e.source;
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) {
-        return fetch(new Request(u, { cache: "reload" })).then(function (r) {
-          if (r && r.ok) return c.put(u, r);
-        }).catch(function () {});
-      }));
-    }).then(function () {
-      if (src) src.postMessage({ type: "UPDATED" });
-    })
-  );
-});
+/* internet first (3 seconds), saved copy if it is offline or slow */
+function networkFirst(req) {
+  return new Promise(function (resolve) {
+    var done = false;
+    var timer = setTimeout(function () {
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit && !done) { done = true; resolve(hit); }
+      });
+    }, 3000);
+    fetch(req).then(function (res) {
+      clearTimeout(timer);
+      if (res && res.ok && res.type === "basic") {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      if (!done) { done = true; resolve(res); }
+    }).catch(function () {
+      clearTimeout(timer);
+      if (done) return;
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        done = true;
+        resolve(hit || caches.match("./index.html"));
+      });
+    });
+  });
+}
 
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;      /* Google Sheets etc. go straight to the internet */
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.ok && res.type === "basic") {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return caches.match("./index.html"); });
-    })
-  );
+  e.respondWith(networkFirst(req));
 });
