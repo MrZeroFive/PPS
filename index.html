@@ -2071,6 +2071,7 @@ html[data-theme="black"] body header.profile .videobtn,html[data-theme="black"] 
 html body header.profile{z-index:80}
 html body header.profile .gearbtn{flex:none; order:5; width:44px; height:44px; border-radius:50%; border:0; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#14306b; background:#eef1f8; transition:transform .35s cubic-bezier(.2,.9,.3,1.2), background .2s}
 html body header.profile .gearbtn:active{transform:scale(.92)}
+html body header.profile .searchbtn{order:4}
 html body header.profile .gearbtn[aria-expanded="true"]{transform:rotate(70deg); background:#dfe5f5}
 html body header.profile .gear-panel{position:absolute; top:calc(100% - 4px); right:0; left:auto; z-index:300; width:min(300px,92vw); background:#fff; color:#14306b; border-radius:22px; padding:10px 10px 8px;
   box-shadow:0 18px 44px rgba(20,48,107,.30), 0 0 0 1px rgba(20,48,107,.08); transform-origin:100% 0; animation:gearPop .24s cubic-bezier(.2,.9,.3,1.2)}
@@ -2216,6 +2217,57 @@ html[data-theme="ocean"] .oc-layer{display:block}
 .att-box{padding:2px 14px 16px; margin-bottom:4px; border-radius:18px; background:var(--t-card2,#f7f8fa); border:1px solid var(--t-line,#e6e9ed)}
 .att-box .att-buttons{margin-top:16px}
 
+/* student search */
+.ss-ov{position:fixed; inset:0; z-index:6200; background:var(--bg1,#f8f9fa); color:var(--ink,#14202b); display:none; flex-direction:column}
+.ss-ov.on{display:flex}
+.ss-top{display:flex; gap:8px; align-items:center; padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 10px}
+.ss-top input{flex:1; min-width:0; padding:14px 18px; border:1px solid var(--pill-border,#e6e9ed); border-radius:999px; font-size:16px; font-family:inherit; font-weight:700; background:var(--t-field,#f3f4f6); color:inherit; outline:none}
+.ss-x{flex:none; width:46px; height:46px; border:0; border-radius:50%; font-size:22px; font-weight:800; cursor:pointer; background:var(--t-card2,#eef1f5); color:inherit}
+.ss-list{flex:1; overflow-y:auto; padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 24px); -webkit-overflow-scrolling:touch}
+.ss-hint{padding:30px 16px; text-align:center; font-weight:700; opacity:.65; line-height:1.5}
+.ss-item{background:var(--t-card,#fff); border:1px solid var(--t-line,#e6e9ed); border-radius:16px; padding:12px 14px; margin-bottom:8px; cursor:pointer}
+.ss-item b{display:block; font-size:16px; font-weight:800}
+.ss-item small{display:block; margin-top:2px; font-size:12.5px; font-weight:600; opacity:.7}
+.ss-acts{display:none; flex-wrap:wrap; gap:8px; margin-top:10px}
+.ss-item.open .ss-acts{display:flex}
+.ss-act{border:0; border-radius:999px; padding:10px 15px; font:inherit; font-weight:800; font-size:13px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#ff8a2a,#f26a1b)}
+.ss-act.rm{background:linear-gradient(135deg,#8e24aa,#5e35b1)}
+.ss-act.wa{background:linear-gradient(135deg,#25d366,#128c4a)}
+.ss-act.call{background:linear-gradient(135deg,#42a5f5,#1565c0)}
+.ss-note{flex-basis:100%; font-size:12px; font-weight:600; opacity:.65}
+
+/* homework check: pick students from the class list */
+.hw-flags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+.hw-flag{border:0; border-radius:999px; padding:8px 13px; font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; background:rgba(0,0,0,.08); color:inherit; -webkit-tap-highlight-color:transparent}
+.hw-flag.on{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
+.att-chip em{font-style:normal; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,.3)}
+
+/* homework check: smaller class details (2 rows), list-form students, tidy picker */
+#tab-homework .hw-compact{padding:11px 10px 12px}
+#tab-homework .hw-compact .hw-card-title{font-size:17px; margin:0 2px 8px}
+#tab-homework .hw-compact .hw-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+#tab-homework .hw-compact .hw-lab{font-size:11.5px; margin:0 0 3px 3px}
+#tab-homework .hw-compact .hw-grid select,#tab-homework .hw-compact .hw-grid input[type="text"]{font-size:14px; padding-top:9px; padding-bottom:9px; min-height:0; border-radius:14px}
+#tab-homework .hw-compact .hw-sendcell{display:flex; align-items:flex-end}
+#tab-homework .hw-compact .hw-sendbar{margin:0; width:100%}
+#tab-homework .hw-compact .hw-send{width:100%; height:100%; min-height:40px; padding:0 10px; font-size:14px; border-radius:14px}
+.hw-tags{display:none}
+.hw-row.hw-fold{padding:8px 10px}
+.hw-row.hw-fold .hw-checks{display:none}
+.hw-row.hw-fold .hw-top{margin-bottom:0; cursor:pointer}
+.hw-row.hw-fold .hw-num{flex-basis:32px; width:32px; height:32px; border-radius:10px; font-size:14px}
+#tab-homework .hw-row.hw-fold .hw-name input.student-input{border:0 !important; background:transparent !important; box-shadow:none !important; padding:0 !important; min-height:0 !important; height:auto !important; font-size:15px; font-weight:800; pointer-events:none; text-overflow:ellipsis}
+.hw-row.hw-fold .hw-tags{display:block; font-size:11.5px; font-weight:700; color:#c53a28; margin-top:1px}
+.hw-row.hw-fold:not(.has-issue) .hw-tags{display:none}
+.hw-row.hw-fold .hw-remove{width:32px; height:32px; border-radius:10px}
+#hw-students{display:flex; flex-direction:column; gap:6px}
+#hw-chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:300px}
+#hw-chips .att-chip{width:100%; min-width:0; border-radius:14px; padding:7px 9px; justify-content:flex-start; text-align:left; gap:8px}
+#hw-chips .att-chip i{flex:none}
+#hw-chips .nm{display:flex; flex-direction:column; min-width:0; line-height:1.2}
+#hw-chips .nm b{font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#hw-chips .nm em{background:none; padding:0; font-size:10.5px; font-weight:700; opacity:.95; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
   html[data-theme],html[data-theme] body{background:#fff !important; color:#000}
@@ -2232,7 +2284,7 @@ html[data-theme="ocean"] .oc-layer{display:block}
   </symbol>
 <symbol id="b-facebook" viewBox="0 0 24 24"><path fill="#1877F2" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
 <symbol id="b-tiktok" viewBox="0 0 24 24"><g transform="translate(-.9 .7)"><path fill="#25F4EE" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></g><g transform="translate(.9 -.7)"><path fill="#FE2C55" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></g><path fill="#000" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol><symbol id="i-diary" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M10 8h6"/><path d="M10 12h6"/><path d="M10 16h4"/></symbol><symbol id="i-register" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14l2 2 4-4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol><symbol id="i-filetext" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-cloudsun" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-chevdown" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M16 2v20"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol><symbol id="i-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/></symbol><symbol id="i-highlighter" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol></svg>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol><symbol id="i-diary" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M10 8h6"/><path d="M10 12h6"/><path d="M10 16h4"/></symbol><symbol id="i-register" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14l2 2 4-4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol><symbol id="i-filetext" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-cloudsun" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-chevdown" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M16 2v20"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol><symbol id="i-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/></symbol><symbol id="i-highlighter" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol></svg>
 <script>function ico(n){return '<svg class="ico" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}</script>
 <script>
 /* Inline field errors: red highlight on the field + message right under it */
@@ -2323,6 +2375,9 @@ html[data-theme="ocean"] .oc-layer{display:block}
 <div class="container">
 
   <header class="profile" data-tod="morning">
+    <button id="searchBtn" class="gearbtn searchbtn" type="button" aria-label="Search student" title="Search student" onclick="openStudentSearch()">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
     <button id="gearBtn" class="gearbtn" type="button" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="gearPanel" title="Settings">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
     </button>
@@ -4809,7 +4864,7 @@ html[data-theme="ocean"] .oc-layer{display:block}
       </div>
     </header>
 
-    <section class="hw-card">
+    <section class="hw-card hw-compact">
       <h2 class="hw-card-title"><span class="hw-dot"></span>Class details</h2>
       <div class="hw-grid">
         <div id="hw-classField">
@@ -4860,23 +4915,32 @@ html[data-theme="ocean"] .oc-layer{display:block}
           <input type="text" id="hw-other" placeholder="Write subject name" autocomplete="off">
         </div>
 
-        <div class="hw-full">
+        <div>
           <label class="hw-lab" for="hw-teacher">Teacher</label>
           <input type="text" id="hw-teacher" placeholder="Teacher" autocomplete="name">
         </div>
 
-        <input type="hidden" id="hw-date">
-      </div>
-      <div class="hw-sendbar">
-        <div class="hw-sendbar-inner">
-          <div class="hw-tally"><b id="hw-tallyMain">0 students flagged</b><span id="hw-tallySub">0 students added</span></div>
-          <button class="hw-send" type="button" onclick="hwSend()"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg> Send to Principal</button>
+        <div class="hw-sendcell">
+          <div class="hw-sendbar">
+            <div class="hw-sendbar-inner">
+              <div class="hw-tally"><b id="hw-tallyMain">0 students flagged</b><span id="hw-tallySub">0 students added</span></div>
+              <button class="hw-send" type="button" onclick="hwSend()"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg> Send</button>
+            </div>
+          </div>
         </div>
+
+        <input type="hidden" id="hw-date">
       </div>
     </section>
 
     <section class="hw-card">
       <h2 class="hw-card-title"><span class="hw-dot"></span>Students report</h2>
+      <div class="att-pick" id="hw-pick" style="display:none">
+        <div class="att-pick-head"><b>Pick from class list</b></div>
+        <div class="hw-flags" id="hw-flags"></div>
+        <div class="att-chips" id="hw-chips"></div>
+        <div class="hint">Choose what to mark (Homework Not Done, Diary...), then tap the names. Tap a name again to undo.</div>
+      </div>
       <button class="hw-add" type="button" onclick="hwAddStudent()">＋ Add student</button>
       <div class="hw-hint">Only students with a problem appear in the report.</div>
       <div id="hw-students" style="margin-top:10px"></div>
@@ -6430,6 +6494,7 @@ showHome();
       subjSel = $("hw-subject"), otherWrap = $("hw-otherWrap"), otherInput = $("hw-other"),
       teacherInput = $("hw-teacher");
   var count = 0;
+  var FLAGS = [["homework","HW Not Done","HW"], ["diary","Diary","Diary"], ["incomplete","Incomplete N.Book","Inc"], ["classwork","Classwork","CW"], ["book","Book","Book"], ["notebook","Note Book","NB"]];
   try{ var _savedT = localStorage.getItem("pphs-hw-teacher"); if(_savedT && !teacherInput.value) teacherInput.value = _savedT; }catch(e){}
   teacherInput.addEventListener("input", function(){ try{ localStorage.setItem("pphs-hw-teacher", teacherInput.value.trim()); }catch(e){} });
 
@@ -6481,6 +6546,7 @@ showHome();
       c.classList.toggle("on", c.querySelector("input").checked);
     });
     var n = issueCount(row);
+    row.querySelector(".hw-tags").textContent = FLAGS.filter(function(f){ return row.querySelector("." + f[0]).checked; }).map(function(f){ return f[1]; }).join(", ");
     row.classList.toggle("has-issue", n > 0);
     row.querySelector(".hw-status").textContent = n > 0 ? n + (n === 1 ? " issue" : " issues") : "All good";
     refreshTally();
@@ -6490,6 +6556,7 @@ showHome();
     rows.forEach(function(r){ if(issueCount(r) > 0) flagged++; });
     $("hw-tallyMain").textContent = flagged + (flagged === 1 ? " student flagged" : " students flagged");
     $("hw-tallySub").textContent = rows.length + (rows.length === 1 ? " student added" : " students added");
+    renderPicker();
   }
   function updateNumbers(){
     var all = list.querySelectorAll(".hw-row");
@@ -6505,7 +6572,7 @@ showHome();
     row.innerHTML =
       '<div class="hw-top">' +
         '<div class="hw-num">' + count + '</div>' +
-        '<div class="hw-name"><input type="text" class="student-input" placeholder="Student Name" autocomplete="off"></div>' +
+        '<div class="hw-name"><input type="text" class="student-input" placeholder="Student Name" autocomplete="off"><div class="hw-tags"></div></div>' +
         '<span class="hw-status">All good</span>' +
         '<button class="hw-remove" type="button" aria-label="Remove student">' + ico("x") + '</button>' +
       '</div>' +
@@ -6524,6 +6591,12 @@ showHome();
     row.querySelector(".hw-remove").addEventListener("click", function(){
       row.remove(); updateNumbers(); refreshTally();
     });
+    row.querySelector(".hw-top").addEventListener("click", function(e){
+      if(e.target.closest(".hw-remove")) return;
+      var folded = row.classList.contains("hw-fold");
+      if(!folded && e.target.closest(".student-input")) return;          /* typing a name */
+      if(folded || row.querySelector(".student-input").value.trim()) row.classList.toggle("hw-fold");
+    });
     row.querySelector(".student-input").addEventListener("input", refreshTally);
 
     list.insertBefore(row, list.firstChild);
@@ -6531,6 +6604,62 @@ showHome();
     updateNumbers();
     refreshTally();
   }
+
+  /* ---------- pick students from the class list (Google Sheet roster) ---------- */
+  var pickFlag = "homework", pickList = [];
+  var pickBox = $("hw-pick"), flagBox = $("hw-flags"), chips = $("hw-chips");
+  function niceName(n){ return String(n).trim().toLowerCase().replace(/(^|\s)\S/g, function(m){ return m.toUpperCase(); }); }
+  function escH(v){ return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+  function rowFor(key){
+    var rows = list.querySelectorAll(".hw-row");
+    for(var i = 0; i < rows.length; i++){
+      if(rows[i].querySelector(".student-input").value.trim().toLowerCase() === key) return rows[i];
+    }
+    return null;
+  }
+  function renderFlags(){
+    if(!flagBox) return;
+    flagBox.innerHTML = FLAGS.map(function(f){ return '<button type="button" class="hw-flag' + (f[0] === pickFlag ? " on" : "") + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join("");
+  }
+  function renderPicker(){
+    if(!chips) return;
+    var cls = classSel.value;
+    pickList = (window.PPHSRoster && cls) ? PPHSRoster.students(cls) : [];
+    if(!pickList.length){ pickBox.style.display = "none"; return; }
+    pickBox.style.display = "";
+    chips.innerHTML = pickList.map(function(s, i){
+      var n = niceName(s.name), row = rowFor(n.toLowerCase());
+      var tags = row ? FLAGS.filter(function(f){ return row.querySelector("." + f[0]).checked; }).map(function(f){ return f[2]; }) : [];
+      return '<button type="button" class="att-chip' + (tags.length ? " abs" : "") + '" data-i="' + i + '"><i>' + escH(s.roll) + '</i><span class="nm"><b>' + escH(n) + '</b>' + (tags.length ? '<em>' + escH(tags.join(" + ")) + '</em>' : '') + '</span></button>';
+    }).join("");
+  }
+  if(flagBox) flagBox.addEventListener("click", function(e){
+    var b = e.target.closest(".hw-flag"); if(!b) return;
+    pickFlag = b.dataset.f; renderFlags();
+  });
+  if(chips) chips.addEventListener("click", function(e){
+    var b = e.target.closest(".att-chip"); if(!b) return;
+    var s = pickList[+b.dataset.i]; if(!s) return;
+    var n = niceName(s.name), row = rowFor(n.toLowerCase());
+    if(!row){
+      var empty = [].slice.call(list.querySelectorAll(".hw-row")).filter(function(r){
+        return !r.querySelector(".student-input").value.trim() && issueCount(r) === 0;
+      })[0];
+      if(empty) row = empty; else { addStudent(false); row = list.firstChild; }
+      row.querySelector(".student-input").value = n;
+      row.dataset.picked = "1";
+      row.classList.add("hw-fold");
+    }
+    var cb = row.querySelector("." + pickFlag);
+    cb.checked = !cb.checked;
+    refreshRow(row);
+    if(row.dataset.picked && issueCount(row) === 0){ row.remove(); updateNumbers(); refreshTally(); }
+    renderPicker();
+  });
+  classSel.addEventListener("change", renderPicker);
+  document.addEventListener("pphs-roster", renderPicker);
+  if(window.PPHSClasses) PPHSClasses.onChange(function(){ setTimeout(renderPicker, 0); });
+  renderFlags();
 
   function formatDate(str){
     if(!str) return "";
@@ -7261,7 +7390,14 @@ showHome();
     students: function(cls){
       var want = rosterCanon(cls), key = null;
       Object.keys(rosters || {}).forEach(function(k){ if(key === null && rosterCanon(k) === want) key = k; });
-      return key ? rosters[key].map(function(s){ return {roll:s.roll, name:s.name}; }) : [];
+      return key ? rosters[key].map(function(s){ return {roll:s.roll, name:s.name, father:s.father, phone:s.phone}; }) : [];
+    },
+    all: function(){
+      var out = [];
+      Object.keys(rosters || {}).forEach(function(k){
+        rosters[k].forEach(function(s){ out.push({cls:k, roll:s.roll, name:s.name, father:s.father || "", phone:s.phone || ""}); });
+      });
+      return out;
     }
   };
 
@@ -7317,6 +7453,8 @@ showHome();
     var iName = header.indexOf("name");
     var iFather = header.indexOf("father name"); if(iFather===-1) iFather = header.indexOf("father");
     if(iCls===-1 || iRoll===-1 || iName===-1) return null;
+    var iPhone = -1;
+    ["phone","mobile","contact","whatsapp","phone number","mobile number","contact number","whatsapp number","phone no","mobile no","contact no"].forEach(function(h){ if(iPhone===-1) iPhone = header.indexOf(h); });
     var order = [], data = {};
     for(var r=1;r<rows.length;r++){
       var row = rows[r];
@@ -7327,7 +7465,9 @@ showHome();
       if(!roll || roll<1) continue;
       var father = iFather>-1 ? (row[iFather]||"").trim() : "";
       if(!data[cls]){ data[cls] = []; order.push(cls); }
-      data[cls].push({ roll:roll, name:name, father:father });
+      var st = { roll:roll, name:name, father:father };
+      if(iPhone>-1 && (row[iPhone]||"").trim()) st.phone = (row[iPhone]||"").trim();
+      data[cls].push(st);
     }
     return order.length ? { order:order, data:data } : null;
   }
@@ -9845,6 +9985,89 @@ ov.addEventListener("click",function(e){
   snd(c.contains("dg-l")?"flip":c.contains("dg-t")?"slide":c.contains("dg-go")?"check":(k==="erase"||k==="back"||k==="clr")?"erase":c.contains("dg-n")||c.contains("dg-chip")?"place":"tap");
 },true);
 
+})();
+</script>
+<div id="ssOverlay" class="ss-ov" role="dialog" aria-modal="true" aria-label="Search student">
+  <div class="ss-top"><input id="ssInput" type="text" inputmode="text" autocomplete="off" placeholder="Type name, father name or roll..."><button type="button" class="ss-x" id="ssClose" aria-label="Close">&times;</button></div>
+  <div class="ss-list" id="ssList"></div>
+</div>
+<script>
+/* ---------- Search a student, then choose what to do ---------- */
+(function(){
+  var ov = document.getElementById("ssOverlay"), inp = document.getElementById("ssInput"), list = document.getElementById("ssList");
+  var all = [], shown = [];
+  function nk(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, " ").trim(); }
+  function esc(v){ return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+  function waNumber(p){
+    var d = String(p || "").replace(/\D/g, "");
+    if(!d) return "";
+    if(d.indexOf("00") === 0) d = d.slice(2);
+    if(d.charAt(0) === "0") d = "92" + d.slice(1);
+    else if(d.length === 10 && d.charAt(0) === "3") d = "92" + d;
+    return d;
+  }
+  function setVal(id, v){
+    var el = document.getElementById(id); if(!el) return;
+    el.value = v;
+    el.dispatchEvent(new Event("input", {bubbles:true}));
+    el.dispatchEvent(new Event("change", {bubbles:true}));
+  }
+  function close(){ ov.classList.remove("on"); inp.blur(); }
+  function render(q){
+    var toks = nk(q).split(" ").filter(Boolean);
+    if(!toks.length){
+      list.innerHTML = '<div class="ss-hint">' + (all.length ? "Type a student's name, father's name or roll number." : "No students loaded yet. Open the app once with internet so the student list can load.") + '</div>';
+      shown = []; return;
+    }
+    shown = all.filter(function(s){ return toks.every(function(t){ return s._k.indexOf(t) > -1; }); });
+    shown.sort(function(a, b){
+      var sa = a._n.indexOf(toks[0]) === 0 ? 0 : 1, sb = b._n.indexOf(toks[0]) === 0 ? 0 : 1;
+      return sa - sb || a.cls.localeCompare(b.cls) || a.roll - b.roll;
+    });
+    shown = shown.slice(0, 40);
+    if(!shown.length){ list.innerHTML = '<div class="ss-hint">No student found.</div>'; return; }
+    list.innerHTML = shown.map(function(s, i){
+      var wa = waNumber(s.phone);
+      return '<div class="ss-item" data-i="' + i + '"><b>' + esc(s.name) + '</b><small>Class ' + esc(s.cls) + ' &nbsp;|&nbsp; Roll ' + s.roll + (s.father ? ' &nbsp;|&nbsp; Father: ' + esc(s.father) : '') + '</small>' +
+        '<div class="ss-acts">' +
+          '<button type="button" class="ss-act" data-a="receipt">Fee Receipt</button>' +
+          '<button type="button" class="ss-act rm" data-a="reminder">Fee Reminder</button>' +
+          (wa ? '<button type="button" class="ss-act wa" data-a="wa">WhatsApp</button><button type="button" class="ss-act call" data-a="call">Call</button>'
+              : '<span class="ss-note">Add a Phone column in the student sheet to enable Call and WhatsApp.</span>') +
+        '</div></div>';
+    }).join("");
+  }
+  list.addEventListener("click", function(e){
+    var item = e.target.closest(".ss-item"); if(!item) return;
+    var btn = e.target.closest(".ss-act");
+    if(!btn){
+      var was = item.classList.contains("open");
+      [].forEach.call(list.querySelectorAll(".ss-item.open"), function(x){ x.classList.remove("open"); });
+      if(!was) item.classList.add("open");
+      return;
+    }
+    var s = shown[+item.dataset.i]; if(!s) return;
+    var a = btn.dataset.a, wa = waNumber(s.phone);
+    if(a === "wa"){ window.open("https://wa.me/" + wa, "_blank"); return; }
+    if(a === "call"){ location.href = "tel:+" + wa; return; }
+    close();
+    if(a === "receipt"){
+      setVal("fr-studentClass", s.cls); setVal("fr-studentName", s.name);
+      tryTab("receipt");
+    } else if(a === "reminder"){
+      setVal("fm-student", s.name); setVal("fm-className", s.cls); setVal("fm-phone", s.phone || "");
+      tryTab("reminder");
+    }
+  });
+  inp.addEventListener("input", function(){ render(inp.value); });
+  document.getElementById("ssClose").addEventListener("click", close);
+  window.openStudentSearch = function(){
+    all = (window.PPHSRoster && PPHSRoster.all) ? PPHSRoster.all() : [];
+    all.forEach(function(s){ s._n = nk(s.name); s._k = nk(s.name + " " + s.father + " " + s.cls + " " + s.roll); });
+    inp.value = ""; render("");
+    ov.classList.add("on");
+    setTimeout(function(){ inp.focus(); }, 80);
+  };
 })();
 </script>
 <script>
