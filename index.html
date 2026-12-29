@@ -2261,13 +2261,24 @@ html[data-theme="ocean"] .oc-layer{display:block}
 .hw-row.hw-fold:not(.has-issue) .hw-tags{display:none}
 .hw-row.hw-fold .hw-remove{width:32px; height:32px; border-radius:10px}
 #hw-students{display:flex; flex-direction:column; gap:6px}
-#hw-chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:300px}
-#hw-chips .att-chip{width:100%; min-width:0; border-radius:14px; padding:7px 9px; justify-content:flex-start; text-align:left; gap:8px}
-#hw-chips .att-chip i{flex:none}
-#hw-chips .nm{display:flex; flex-direction:column; min-width:0; line-height:1.2}
-#hw-chips .nm b{font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-#hw-chips .nm em{background:none; padding:0; font-size:10.5px; font-weight:700; opacity:.95; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#hw-chips,#att-chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:300px}
+#hw-chips .att-chip,#att-chips .att-chip{width:100%; min-width:0; border-radius:14px; padding:7px 9px; justify-content:flex-start; text-align:left; gap:8px}
+#hw-chips .att-chip i,#att-chips .att-chip i{flex:none}
+#hw-chips .nm,#att-chips .nm{display:flex; flex-direction:column; min-width:0; line-height:1.2}
+#hw-chips .nm b,#att-chips .nm b{font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#hw-chips .nm em,#att-chips .nm em{background:none; padding:0; font-size:10.5px; font-weight:700; opacity:.95; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
+#fr-pv{position:fixed; inset:0; z-index:5200; background:rgba(10,20,30,.78); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px}
+#fr-pv.on{display:flex}
+#fr-pv .imgs{overflow-y:auto; max-height:78vh; max-width:94vw}
+#fr-pv img{width:100%; max-width:94vw; border-radius:12px; background:#fff; display:block}
+#fr-pv .bar{display:flex; gap:10px}
+#fr-pv .bar button{padding:12px 24px; font-weight:800; border-radius:999px; border:0; font-size:.85rem; font-family:inherit; cursor:pointer; background:#fff; color:#14202b}
+#fr-pv .bar .go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
+/* fee receipt: WhatsApp | SMS | Picture in one row */
+.fr-sendrow{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.fr-sendrow .btn{padding:13px 4px; font-size:14px; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0}
+.btn-picture{background:linear-gradient(135deg,#8e24aa,#5e35b1); color:#fff; border:0; box-shadow:0 10px 20px rgba(94,53,177,.28)}
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
   html[data-theme],html[data-theme] body{background:#fff !important; color:#000}
@@ -4709,8 +4720,11 @@ html[data-theme="ocean"] .oc-layer{display:block}
       <div class="field"><span class="lbl">Guardian WhatsApp number</span><input id="fr-guardianPhone" type="text" inputmode="text" autocomplete="off" placeholder="03xx-xxxxxxx"></div>
 
       <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
-        <button class="btn btn-wa" id="fr-btnWhatsapp">WhatsApp</button>
-        <button class="btn btn-primary" id="fr-btnSms">SMS</button>
+        <div class="fr-sendrow">
+          <button class="btn btn-wa" id="fr-btnWhatsapp">WhatsApp</button>
+          <button class="btn btn-primary" id="fr-btnSms">SMS</button>
+          <button class="btn btn-picture" id="fr-btnPrint"><svg class="ico" aria-hidden="true"><use href="#i-filetext"/></svg> Picture</button>
+        </div>
         <button class="btn btn-soft" id="fr-btnReset" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg> Clear / Reset</button>
       </div>
       <div class="hint">WhatsApp opens with the receipt pre-filled — you just hit send. No internet? Use SMS — it sends over the SIM card's normal signal.</div>
@@ -4746,7 +4760,7 @@ html[data-theme="ocean"] .oc-layer{display:block}
           </div>
           <div class="r">
             <div class="lbl">Receipt No.</div>
-            <div class="receipt-no-blank">&nbsp;</div>
+            <div class="receipt-no-blank" id="fr-p-no">&nbsp;</div>
           </div>
         </div>
         <div class="dashed"></div>
@@ -4768,8 +4782,7 @@ html[data-theme="ocean"] .oc-layer{display:block}
     </div>
 
     <div class="no-print" style="display:flex; flex-direction:column; gap:10px; margin-top:-4px;">
-      <div class="actions-row">
-        <button class="btn btn-soft" id="fr-btnPrint"><svg class="ico" aria-hidden="true"><use href="#i-printer"/></svg> Print receipt</button>
+      <div class="actions-row" style="grid-template-columns:1fr">
         <button class="btn btn-soft" id="fr-btnCopy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> Copy message</button>
       </div>
     </div>
@@ -5571,7 +5584,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     chips.innerHTML = pickList.map(function(s, i){
       var n = niceName(s.name), k = n.toLowerCase();
       var st = ab.indexOf(k) > -1 ? " abs" : (lv.indexOf(k) > -1 ? " lv" : "");
-      return '<button type="button" class="att-chip'+st+'" data-i="'+i+'"><i>'+escH(s.roll)+'</i>'+escH(n)+'</button>';
+      return '<button type="button" class="att-chip'+st+'" data-i="'+i+'"><i>'+escH(s.roll)+'</i><span class="nm"><b>'+escH(n)+'</b></span></button>';
     }).join("");
   }
   document.getElementById("att-chips").addEventListener("click", function(e){
@@ -5814,6 +5827,9 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
 
     $("fr-formTotal").textContent = "Rs. " + totals.grand;
 
+    var rno = ($("fr-receiptNo").value || "").trim(), rel = $("fr-p-no");
+    rel.textContent = rno || "\u00A0";
+    rel.className = rno ? "val" : "receipt-no-blank";
     $("fr-p-student").textContent = $("fr-studentName").value || "—";
     $("fr-p-class").textContent = $("fr-studentClass").value || "—";
     $("fr-p-date").textContent = formatDate($("fr-date").value);
@@ -5835,13 +5851,200 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     $("fr-p-message").textContent = $("fr-message").value;
   }
 
+  /* ---------- Receipt as a picture (instead of printing), ready to share ---------- */
+  var RC_FONT = "Inter, Outfit, 'Segoe UI', Arial, sans-serif", RC_UR = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
+  var rcLast = null, rcLogo = null;
+  (function(){ var im = new Image(); im.onload = function(){ rcLogo = im; }; im.src = "./icons/icon-192.png"; })();
+  function rcRR(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function rcFit(c, t, maxW){
+    t = String(t == null ? "" : t);
+    if(c.measureText(t).width <= maxW) return t;
+    while(t.length > 1 && c.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1);
+    return t + "\u2026";
+  }
+  function rcWrap(c, text, maxW){
+    var out = [];
+    String(text || "").split("\n").forEach(function(par){
+      par = par.trim(); if(!par) return;
+      var words = par.split(/\s+/), cur = "";
+      words.forEach(function(w){
+        var t = cur ? cur + " " + w : w;
+        if(c.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
+      });
+      if(cur) out.push(cur);
+    });
+    return out;
+  }
+  function rcDraw(){
+    var feeState = getFeeState(), totals = calcTotals(feeState);
+    var W = 720, S = 2, L = 58, R = 662, CX = 24, CW = 672, rows = [];
+    FEE_TYPES.forEach(function(f){
+      if(feeState[f.id].checked){
+        var suffix = (f.id === "monthly" && $("fr-period").value) ? " \u2014 " + $("fr-period").value : "";
+        rows.push([f.label + suffix, "Rs. " + (feeState[f.id].amount || 0)]);
+      }
+    });
+    if(!rows.length) rows.push(["No fee type selected", ""]);
+    var msg = $("fr-message").value || "";
+    var rn = ($("fr-receiptNo").value || "").trim();
+    var tmp = document.createElement("canvas").getContext("2d");
+    tmp.font = "400 22px " + RC_UR;
+    var msgLines = rcWrap(tmp, msg, R - L - 36);
+
+    function paint(c, H){
+      c.textBaseline = "alphabetic"; c.textAlign = "left";
+      var bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#dff2ea"); bg.addColorStop(1, "#f1f9f5");
+      c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      /* card */
+      c.save(); c.shadowColor = "rgba(7,102,83,.22)"; c.shadowBlur = 28; c.shadowOffsetY = 10;
+      rcRR(c, CX, 24, CW, H - 48, 30); c.fillStyle = "#fff"; c.fill(); c.restore();
+      c.save(); rcRR(c, CX, 24, CW, H - 48, 30); c.clip();
+
+      /* header band */
+      var hg = c.createLinearGradient(CX, 24, CX + CW, 190); hg.addColorStop(0, "#055e49"); hg.addColorStop(1, "#14b087");
+      c.fillStyle = hg; c.fillRect(CX, 24, CW, 168);
+      c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.arc(CX + CW - 30, 40, 110, 0, 7); c.fill();
+      c.beginPath(); c.arc(CX + 70, 200, 80, 0, 7); c.fill();
+      /* logo */
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(L + 36, 104, 40, 0, 7); c.fill();
+      if(rcLogo){ c.save(); c.beginPath(); c.arc(L + 36, 104, 35, 0, 7); c.clip(); c.drawImage(rcLogo, L + 1, 69, 70, 70); c.restore(); }
+      else { c.fillStyle = "#076653"; c.font = "800 34px " + RC_FONT; c.textAlign = "center"; c.fillText("P", L + 36, 116); c.textAlign = "left"; }
+      c.fillStyle = "#fff"; c.font = "800 27px " + RC_FONT; c.fillText("PPHS BALAMBAT", L + 92, 98);
+      c.fillStyle = "rgba(255,255,255,.82)"; c.font = "700 13px " + RC_FONT; c.fillText("FEE PAYMENT RECEIPT", L + 92, 124);
+      /* receipt number badge */
+      rcRR(c, R - 168, 58, 168, 78, 18); c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
+      c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.5; c.stroke();
+      c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 11px " + RC_FONT; c.fillText("RECEIPT NO.", R - 84, 82);
+      c.fillStyle = "#fff"; c.font = "800 28px " + RC_FONT; c.fillText(rcFit(c, rn || "\u2014", 150), R - 84, 118);
+      c.textAlign = "left";
+      /* decorative wave under the header */
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(CX, 176); c.bezierCurveTo(CX + 200, 150, CX + 420, 206, CX + CW, 170); c.lineTo(CX + CW, 200); c.lineTo(CX, 200); c.closePath(); c.fill();
+
+      /* student */
+      var y = 232;
+      c.fillStyle = "#5a7a6c"; c.font = "700 11px " + RC_FONT; c.fillText("STUDENT", L, y);
+      c.fillStyle = "#0c2b22"; c.font = "800 27px " + RC_FONT; c.fillText(rcFit(c, $("fr-studentName").value.trim() || "\u2014", R - L), L, y + 34);
+      /* class + date */
+      y += 58;
+      function box(label, value, x, w){
+        rcRR(c, x, y, w, 64, 16); c.fillStyle = "#f1f8f5"; c.fill();
+        c.fillStyle = "#5a7a6c"; c.font = "700 11px " + RC_FONT; c.fillText(label, x + 18, y + 24);
+        c.fillStyle = "#0c2b22"; c.font = "700 20px " + RC_FONT; c.fillText(rcFit(c, value || "\u2014", w - 36), x + 18, y + 49);
+      }
+      box("CLASS", $("fr-studentClass").value.trim(), L, 292);
+      box("DATE", formatDate($("fr-date").value), L + 312, 292);
+      y += 64 + 38;
+
+      /* fee breakdown */
+      c.fillStyle = "#076653"; c.font = "800 12px " + RC_FONT; c.fillText("FEE BREAKDOWN", L, y);
+      c.fillStyle = "rgba(7,102,83,.18)"; c.fillRect(L + 124, y - 4, R - L - 124, 1.5);
+      y += 16;
+      rows.forEach(function(r, i){
+        if(i % 2 === 0){ rcRR(c, L - 10, y, R - L + 20, 46, 12); c.fillStyle = "#f4faf7"; c.fill(); }
+        c.fillStyle = "#0fa57f"; c.beginPath(); c.arc(L + 6, y + 23, 4, 0, 7); c.fill();
+        c.fillStyle = "#0c2b22"; c.font = "600 17px " + RC_FONT; c.fillText(rcFit(c, r[0], 420), L + 22, y + 29);
+        c.textAlign = "right"; c.font = "800 18px " + RC_FONT; c.fillText(r[1], R, y + 29); c.textAlign = "left";
+        y += 46;
+      });
+      y += 16;
+      /* total */
+      var tg = c.createLinearGradient(L, y, R, y + 84); tg.addColorStop(0, "#066650"); tg.addColorStop(1, "#13b088");
+      c.save(); c.shadowColor = "rgba(7,102,83,.35)"; c.shadowBlur = 16; c.shadowOffsetY = 6;
+      rcRR(c, L - 10, y, R - L + 20, 84, 22); c.fillStyle = tg; c.fill(); c.restore();
+      c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 12px " + RC_FONT; c.fillText("TOTAL RECEIVED", L + 14, y + 33);
+      rcRR(c, L + 14, y + 44, 66, 24, 12); c.fillStyle = "rgba(255,255,255,.22)"; c.fill();
+      c.fillStyle = "#fff"; c.font = "800 12px " + RC_FONT; c.fillText("\u2713 PAID", L + 26, y + 61);
+      c.textAlign = "right"; c.font = "800 38px " + RC_FONT; c.fillText("Rs. " + totals.grand, R - 6, y + 56); c.textAlign = "left";
+      y += 84;
+      /* arrears */
+      if(totals.arrears > 0){
+        y += 12;
+        rcRR(c, L - 10, y, R - L + 20, 54, 16); c.fillStyle = "#fff3e3"; c.fill();
+        c.strokeStyle = "#f6cf9b"; c.lineWidth = 1.5; c.stroke();
+        c.fillStyle = "#b45309"; c.font = "800 15px " + RC_FONT; c.fillText("Arrears (\u0628\u0642\u0627\u06CC\u0627 \u062C\u0627\u062A)", L + 8, y + 33);
+        c.textAlign = "right"; c.font = "800 22px " + RC_FONT; c.fillText("Rs. " + totals.arrears, R - 2, y + 35); c.textAlign = "left";
+        y += 54;
+      }
+      /* Urdu message */
+      if(msgLines.length){
+        y += 20;
+        var mh = 26 + msgLines.length * 46;
+        rcRR(c, L - 10, y, R - L + 20, mh, 20); c.fillStyle = "#eef8f3"; c.fill();
+        c.fillStyle = "#0c2b22"; c.font = "400 22px " + RC_UR; c.textAlign = "right";
+        try{ c.direction = "rtl"; }catch(e){}
+        msgLines.forEach(function(l, i){ c.fillText(l, R - 8, y + 18 + 32 + i * 46 - 6); });
+        try{ c.direction = "ltr"; }catch(e){}
+        c.textAlign = "left";
+        y += mh;
+      }
+      /* footer */
+      y += 26;
+      c.setLineDash([6, 6]); c.strokeStyle = "rgba(28,37,54,.2)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]);
+      c.textAlign = "center"; c.fillStyle = "#5a7a6c"; c.font = "600 13px " + RC_FONT; c.fillText("Thank you  \u2022  PPHS BALAMBAT", W / 2, y + 28);
+      c.textAlign = "left";
+      var endY = y + 48;
+      var fg = c.createLinearGradient(CX, 0, CX + CW, 0); fg.addColorStop(0, "#055e49"); fg.addColorStop(1, "#14b087");
+      c.fillStyle = fg; c.fillRect(CX, endY, CW, 16);
+      c.restore();
+      return endY + 16 + 24;
+    }
+    var H = paint(document.createElement("canvas").getContext("2d"), 3000);
+    var cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
+    var c = cv.getContext("2d"); c.scale(S, S);
+    paint(c, H);
+    return cv;
+  }
+  function rcShowPreview(){
+    if(!rcLast) return;
+    var pv = document.getElementById("fr-pv");
+    if(!pv){
+      pv = document.createElement("div"); pv.id = "fr-pv";
+      pv.innerHTML = '<div class="imgs"><img id="fr-pvImg" alt="Fee receipt"></div><div class="bar"><button type="button" class="go" id="fr-pvShare">Share</button><button type="button" id="fr-pvSave">Save</button><button type="button" id="fr-pvClose">Close</button></div>';
+      document.body.appendChild(pv);
+      document.getElementById("fr-pvClose").addEventListener("click", function(){ pv.classList.remove("on"); });
+      document.getElementById("fr-pvShare").addEventListener("click", function(){
+        if(rcLast.file && navigator.canShare && navigator.canShare({files:[rcLast.file]})){
+          navigator.share({files:[rcLast.file], title:rcLast.name}).catch(function(){});
+        } else rcDownload();
+      });
+      document.getElementById("fr-pvSave").addEventListener("click", rcDownload);
+    }
+    document.getElementById("fr-pvImg").src = rcLast.url;
+    pv.classList.add("on");
+  }
+  function rcDownload(){
+    var a = document.createElement("a"); a.href = rcLast.url; a.download = rcLast.name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function rcPicture(){
+    var btn = $("fr-btnPrint"), old = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = ico("hourglass") + " Please wait...";
+    function done(){ btn.disabled = false; btn.innerHTML = old; }
+    var fonts = (document.fonts && document.fonts.load)
+      ? Promise.race([Promise.all(["400 22px 'Noto Nastaliq Urdu'", "800 20px Inter", "500 18px Inter"].map(function(f){ return document.fonts.load(f, "\u0627"); })), new Promise(function(r){ setTimeout(r, 1200); })])
+      : Promise.resolve();
+    fonts.then(function(){
+      var cv = rcDraw();
+      cv.toBlob(function(blob){
+        done();
+        if(!blob){ alert("Could not make the picture. Please try again."); return; }
+        var nm = ("Fee-Receipt-" + ($("fr-studentName").value.trim() || "Student") + ($("fr-receiptNo").value.trim() ? "-" + $("fr-receiptNo").value.trim() : "")).replace(/[\\\/:*?"<>|]/g, "-").replace(/\s+/g, "_") + ".jpg";
+        if(rcLast && rcLast.url) URL.revokeObjectURL(rcLast.url);
+        var file = null; try{ file = new File([blob], nm, {type:"image/jpeg"}); }catch(e){}
+        rcLast = {blob:blob, file:file, name:nm, url:URL.createObjectURL(blob)};
+        if(file && navigator.canShare && navigator.canShare({files:[file]})){
+          navigator.share({files:[file], title:nm}).catch(function(err){ if(!err || err.name !== "AbortError") rcShowPreview(); });
+        } else rcShowPreview();
+      }, "image/jpeg", 0.95);
+    }).catch(function(){ done(); alert("Could not make the picture. Please try again."); });
+  }
+
   function buildWaMessage() {
     var feeState = getFeeState();
     var totals = calcTotals(feeState);
     var lines = [
       "*PPS FEE RECEIPT*",
       "*Date:* " + formatDate($("fr-date").value),
-      "*Receipt No:* " + ($("fr-receiptNo").value || "—"),
       "*Student:* " + ($("fr-studentName").value || "—"),
       "*Class:* " + ($("fr-studentClass").value || "—")
     ];
@@ -6030,7 +6233,7 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("fr-btnReset").addEventListener("click", frResetForm);
-  $("fr-btnPrint").addEventListener("click", function () { window.print(); });
+  $("fr-btnPrint").addEventListener("click", rcPicture);
   $("fr-btnCopy").addEventListener("click", function () {
     var text = buildWaMessage();
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); }
@@ -7386,11 +7589,16 @@ showHome();
     var k = String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     return ({playgroup:"pg", kindergarten:"kg", kinder:"kg"})[k] || k;
   }
+  function byRoll(a, b){
+    var x = Number(a.roll), y = Number(b.roll);
+    if(isNaN(x) || isNaN(y)) return String(a.roll).localeCompare(String(b.roll), undefined, {numeric:true}) || String(a.name).localeCompare(String(b.name));
+    return x - y || String(a.name).localeCompare(String(b.name));
+  }
   window.PPHSRoster = {
     students: function(cls){
       var want = rosterCanon(cls), key = null;
       Object.keys(rosters || {}).forEach(function(k){ if(key === null && rosterCanon(k) === want) key = k; });
-      return key ? rosters[key].map(function(s){ return {roll:s.roll, name:s.name, father:s.father, phone:s.phone}; }) : [];
+      return key ? rosters[key].map(function(s){ return {roll:s.roll, name:s.name, father:s.father, phone:s.phone}; }).sort(byRoll) : [];
     },
     all: function(){
       var out = [];
