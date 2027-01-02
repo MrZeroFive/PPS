@@ -2268,17 +2268,26 @@ html[data-theme="ocean"] .oc-layer{display:block}
 #hw-chips .nm b,#att-chips .nm b{font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 #hw-chips .nm em,#att-chips .nm em{background:none; padding:0; font-size:10.5px; font-weight:700; opacity:.95; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
-#fr-pv{position:fixed; inset:0; z-index:5200; background:rgba(10,20,30,.78); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px}
-#fr-pv.on{display:flex}
-#fr-pv .imgs{overflow-y:auto; max-height:78vh; max-width:94vw}
-#fr-pv img{width:100%; max-width:94vw; border-radius:12px; background:#fff; display:block}
-#fr-pv .bar{display:flex; gap:10px}
-#fr-pv .bar button{padding:12px 24px; font-weight:800; border-radius:999px; border:0; font-size:.85rem; font-family:inherit; cursor:pointer; background:#fff; color:#14202b}
-#fr-pv .bar .go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
+#pic-pv{position:fixed; inset:0; z-index:5200; background:rgba(10,20,30,.78); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px}
+#pic-pv.on{display:flex}
+#pic-pv .imgs{overflow-y:auto; max-height:78vh; max-width:94vw}
+#pic-pv img{width:100%; max-width:94vw; border-radius:12px; background:#fff; display:block}
+#pic-pv .bar{display:flex; gap:10px}
+#pic-pv .bar button{padding:12px 24px; font-weight:800; border-radius:999px; border:0; font-size:.85rem; font-family:inherit; cursor:pointer; background:#fff; color:#14202b}
+#pic-pv .bar .go{background:linear-gradient(135deg,#ff8a2a,#f26a1b); color:#fff}
 /* fee receipt: WhatsApp | SMS | Picture in one row */
 .fr-sendrow{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
 .fr-sendrow .btn{padding:13px 4px; font-size:14px; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0}
 .btn-picture{background:linear-gradient(135deg,#8e24aa,#5e35b1); color:#fff; border:0; box-shadow:0 10px 20px rgba(94,53,177,.28)}
+#pic-go{position:fixed; inset:0; z-index:6400; background:rgba(10,20,30,.6); display:flex; align-items:center; justify-content:center; padding:18px}
+#pic-go[hidden]{display:none}
+#pic-go .box{width:100%; max-width:360px; background:#fff; color:#14202b; border-radius:24px; padding:20px 18px 16px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#pic-go b{font-size:18px; font-weight:800}
+#pic-go p{margin:10px 0 0; font-size:14px; font-weight:600; line-height:1.5}
+#pic-go p.ur{opacity:.7; font-size:13px}
+#pic-go .row{display:flex; gap:10px; margin-top:16px}
+#pic-go .row button{flex:1; border:0; border-radius:999px; padding:13px 8px; font:inherit; font-weight:800; font-size:15px; cursor:pointer; background:#eef1f5; color:#14202b}
+#pic-go .row .go{background:linear-gradient(135deg,#25d366,#128c4a); color:#fff}
 /* Print / Save-as-PDF is always on a white page, whatever theme is active */
 @media print{
   html[data-theme],html[data-theme] body{background:#fff !important; color:#000}
@@ -4836,9 +4845,12 @@ html[data-theme="ocean"] .oc-layer{display:block}
       <div class="section-title">Contact</div>
       <div class="field"><span class="lbl">WhatsApp / Mobile Number</span><input id="fm-phone" type="text" inputmode="text" autocomplete="off" placeholder="03XXXXXXXXX"></div>
 
-      <div class="fm-buttons">
-        <button class="btn btn-wa" onclick="fmSendWhatsApp()">WhatsApp</button>
-        <button class="btn btn-primary" onclick="fmSendSMS()">SMS</button>
+      <div class="fm-buttons" style="display:flex; flex-direction:column; gap:10px">
+        <div class="fr-sendrow">
+          <button class="btn btn-wa" onclick="fmSendWhatsApp()">WhatsApp</button>
+          <button class="btn btn-primary" onclick="fmSendSMS()">SMS</button>
+          <button class="btn btn-picture" id="fm-btnPic" type="button" onclick="fmPicture()"><svg class="ico" aria-hidden="true"><use href="#i-filetext"/></svg> Picture</button>
+        </div>
         <button class="btn btn-soft" type="button" onclick="fmResetForm()"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg> Clear / Reset</button>
       </div>
     </div>
@@ -5851,194 +5863,36 @@ buildGlitchTitle("hwdiaryTitle","HOMEWORK DIARY");
     $("fr-p-message").textContent = $("fr-message").value;
   }
 
-  /* ---------- Receipt as a picture (instead of printing), ready to share ---------- */
-  var RC_FONT = "Inter, Outfit, 'Segoe UI', Arial, sans-serif", RC_UR = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
-  var rcLast = null, rcLogo = null;
-  (function(){ var im = new Image(); im.onload = function(){ rcLogo = im; }; im.src = "./icons/icon-192.png"; })();
-  function rcRR(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
-  function rcFit(c, t, maxW){
-    t = String(t == null ? "" : t);
-    if(c.measureText(t).width <= maxW) return t;
-    while(t.length > 1 && c.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1);
-    return t + "\u2026";
-  }
-  function rcWrap(c, text, maxW){
-    var out = [];
-    String(text || "").split("\n").forEach(function(par){
-      par = par.trim(); if(!par) return;
-      var words = par.split(/\s+/), cur = "";
-      words.forEach(function(w){
-        var t = cur ? cur + " " + w : w;
-        if(c.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
-      });
-      if(cur) out.push(cur);
-    });
-    return out;
-  }
-  function rcDraw(){
-    var feeState = getFeeState(), totals = calcTotals(feeState);
-    var W = 720, S = 2, L = 58, R = 662, CX = 24, CW = 672, rows = [];
-    FEE_TYPES.forEach(function(f){
-      if(feeState[f.id].checked){
-        var suffix = (f.id === "monthly" && $("fr-period").value) ? " \u2014 " + $("fr-period").value : "";
-        rows.push([f.label + suffix, "Rs. " + (feeState[f.id].amount || 0)]);
-      }
-    });
-    if(!rows.length) rows.push(["No fee type selected", ""]);
-    var msg = $("fr-message").value || "";
-    var rn = ($("fr-receiptNo").value || "").trim();
-    var tmp = document.createElement("canvas").getContext("2d");
-    tmp.font = "400 22px " + RC_UR;
-    var msgLines = rcWrap(tmp, msg, R - L - 36);
-
-    function paint(c, H){
-      c.textBaseline = "alphabetic"; c.textAlign = "left";
-      var bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#dff2ea"); bg.addColorStop(1, "#f1f9f5");
-      c.fillStyle = bg; c.fillRect(0, 0, W, H);
-      /* card */
-      c.save(); c.shadowColor = "rgba(7,102,83,.22)"; c.shadowBlur = 28; c.shadowOffsetY = 10;
-      rcRR(c, CX, 24, CW, H - 48, 30); c.fillStyle = "#fff"; c.fill(); c.restore();
-      c.save(); rcRR(c, CX, 24, CW, H - 48, 30); c.clip();
-
-      /* header band */
-      var hg = c.createLinearGradient(CX, 24, CX + CW, 190); hg.addColorStop(0, "#055e49"); hg.addColorStop(1, "#14b087");
-      c.fillStyle = hg; c.fillRect(CX, 24, CW, 168);
-      c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.arc(CX + CW - 30, 40, 110, 0, 7); c.fill();
-      c.beginPath(); c.arc(CX + 70, 200, 80, 0, 7); c.fill();
-      /* logo */
-      c.fillStyle = "#fff"; c.beginPath(); c.arc(L + 36, 104, 40, 0, 7); c.fill();
-      if(rcLogo){ c.save(); c.beginPath(); c.arc(L + 36, 104, 35, 0, 7); c.clip(); c.drawImage(rcLogo, L + 1, 69, 70, 70); c.restore(); }
-      else { c.fillStyle = "#076653"; c.font = "800 34px " + RC_FONT; c.textAlign = "center"; c.fillText("P", L + 36, 116); c.textAlign = "left"; }
-      c.fillStyle = "#fff"; c.font = "800 27px " + RC_FONT; c.fillText("PPHS BALAMBAT", L + 92, 98);
-      c.fillStyle = "rgba(255,255,255,.82)"; c.font = "700 13px " + RC_FONT; c.fillText("FEE PAYMENT RECEIPT", L + 92, 124);
-      /* receipt number badge */
-      rcRR(c, R - 168, 58, 168, 78, 18); c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
-      c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.5; c.stroke();
-      c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 11px " + RC_FONT; c.fillText("RECEIPT NO.", R - 84, 82);
-      c.fillStyle = "#fff"; c.font = "800 28px " + RC_FONT; c.fillText(rcFit(c, rn || "\u2014", 150), R - 84, 118);
-      c.textAlign = "left";
-      /* decorative wave under the header */
-      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(CX, 176); c.bezierCurveTo(CX + 200, 150, CX + 420, 206, CX + CW, 170); c.lineTo(CX + CW, 200); c.lineTo(CX, 200); c.closePath(); c.fill();
-
-      /* student */
-      var y = 232;
-      c.fillStyle = "#5a7a6c"; c.font = "700 11px " + RC_FONT; c.fillText("STUDENT", L, y);
-      c.fillStyle = "#0c2b22"; c.font = "800 27px " + RC_FONT; c.fillText(rcFit(c, $("fr-studentName").value.trim() || "\u2014", R - L), L, y + 34);
-      /* class + date */
-      y += 58;
-      function box(label, value, x, w){
-        rcRR(c, x, y, w, 64, 16); c.fillStyle = "#f1f8f5"; c.fill();
-        c.fillStyle = "#5a7a6c"; c.font = "700 11px " + RC_FONT; c.fillText(label, x + 18, y + 24);
-        c.fillStyle = "#0c2b22"; c.font = "700 20px " + RC_FONT; c.fillText(rcFit(c, value || "\u2014", w - 36), x + 18, y + 49);
-      }
-      box("CLASS", $("fr-studentClass").value.trim(), L, 292);
-      box("DATE", formatDate($("fr-date").value), L + 312, 292);
-      y += 64 + 38;
-
-      /* fee breakdown */
-      c.fillStyle = "#076653"; c.font = "800 12px " + RC_FONT; c.fillText("FEE BREAKDOWN", L, y);
-      c.fillStyle = "rgba(7,102,83,.18)"; c.fillRect(L + 124, y - 4, R - L - 124, 1.5);
-      y += 16;
-      rows.forEach(function(r, i){
-        if(i % 2 === 0){ rcRR(c, L - 10, y, R - L + 20, 46, 12); c.fillStyle = "#f4faf7"; c.fill(); }
-        c.fillStyle = "#0fa57f"; c.beginPath(); c.arc(L + 6, y + 23, 4, 0, 7); c.fill();
-        c.fillStyle = "#0c2b22"; c.font = "600 17px " + RC_FONT; c.fillText(rcFit(c, r[0], 420), L + 22, y + 29);
-        c.textAlign = "right"; c.font = "800 18px " + RC_FONT; c.fillText(r[1], R, y + 29); c.textAlign = "left";
-        y += 46;
-      });
-      y += 16;
-      /* total */
-      var tg = c.createLinearGradient(L, y, R, y + 84); tg.addColorStop(0, "#066650"); tg.addColorStop(1, "#13b088");
-      c.save(); c.shadowColor = "rgba(7,102,83,.35)"; c.shadowBlur = 16; c.shadowOffsetY = 6;
-      rcRR(c, L - 10, y, R - L + 20, 84, 22); c.fillStyle = tg; c.fill(); c.restore();
-      c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 12px " + RC_FONT; c.fillText("TOTAL RECEIVED", L + 14, y + 33);
-      rcRR(c, L + 14, y + 44, 66, 24, 12); c.fillStyle = "rgba(255,255,255,.22)"; c.fill();
-      c.fillStyle = "#fff"; c.font = "800 12px " + RC_FONT; c.fillText("\u2713 PAID", L + 26, y + 61);
-      c.textAlign = "right"; c.font = "800 38px " + RC_FONT; c.fillText("Rs. " + totals.grand, R - 6, y + 56); c.textAlign = "left";
-      y += 84;
-      /* arrears */
-      if(totals.arrears > 0){
-        y += 12;
-        rcRR(c, L - 10, y, R - L + 20, 54, 16); c.fillStyle = "#fff3e3"; c.fill();
-        c.strokeStyle = "#f6cf9b"; c.lineWidth = 1.5; c.stroke();
-        c.fillStyle = "#b45309"; c.font = "800 15px " + RC_FONT; c.fillText("Arrears (\u0628\u0642\u0627\u06CC\u0627 \u062C\u0627\u062A)", L + 8, y + 33);
-        c.textAlign = "right"; c.font = "800 22px " + RC_FONT; c.fillText("Rs. " + totals.arrears, R - 2, y + 35); c.textAlign = "left";
-        y += 54;
-      }
-      /* Urdu message */
-      if(msgLines.length){
-        y += 20;
-        var mh = 26 + msgLines.length * 46;
-        rcRR(c, L - 10, y, R - L + 20, mh, 20); c.fillStyle = "#eef8f3"; c.fill();
-        c.fillStyle = "#0c2b22"; c.font = "400 22px " + RC_UR; c.textAlign = "right";
-        try{ c.direction = "rtl"; }catch(e){}
-        msgLines.forEach(function(l, i){ c.fillText(l, R - 8, y + 18 + 32 + i * 46 - 6); });
-        try{ c.direction = "ltr"; }catch(e){}
-        c.textAlign = "left";
-        y += mh;
-      }
-      /* footer */
-      y += 26;
-      c.setLineDash([6, 6]); c.strokeStyle = "rgba(28,37,54,.2)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]);
-      c.textAlign = "center"; c.fillStyle = "#5a7a6c"; c.font = "600 13px " + RC_FONT; c.fillText("Thank you  \u2022  PPHS BALAMBAT", W / 2, y + 28);
-      c.textAlign = "left";
-      var endY = y + 48;
-      var fg = c.createLinearGradient(CX, 0, CX + CW, 0); fg.addColorStop(0, "#055e49"); fg.addColorStop(1, "#14b087");
-      c.fillStyle = fg; c.fillRect(CX, endY, CW, 16);
-      c.restore();
-      return endY + 16 + 24;
-    }
-    var H = paint(document.createElement("canvas").getContext("2d"), 3000);
-    var cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
-    var c = cv.getContext("2d"); c.scale(S, S);
-    paint(c, H);
-    return cv;
-  }
-  function rcShowPreview(){
-    if(!rcLast) return;
-    var pv = document.getElementById("fr-pv");
-    if(!pv){
-      pv = document.createElement("div"); pv.id = "fr-pv";
-      pv.innerHTML = '<div class="imgs"><img id="fr-pvImg" alt="Fee receipt"></div><div class="bar"><button type="button" class="go" id="fr-pvShare">Share</button><button type="button" id="fr-pvSave">Save</button><button type="button" id="fr-pvClose">Close</button></div>';
-      document.body.appendChild(pv);
-      document.getElementById("fr-pvClose").addEventListener("click", function(){ pv.classList.remove("on"); });
-      document.getElementById("fr-pvShare").addEventListener("click", function(){
-        if(rcLast.file && navigator.canShare && navigator.canShare({files:[rcLast.file]})){
-          navigator.share({files:[rcLast.file], title:rcLast.name}).catch(function(){});
-        } else rcDownload();
-      });
-      document.getElementById("fr-pvSave").addEventListener("click", rcDownload);
-    }
-    document.getElementById("fr-pvImg").src = rcLast.url;
-    pv.classList.add("on");
-  }
-  function rcDownload(){
-    var a = document.createElement("a"); a.href = rcLast.url; a.download = rcLast.name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  }
+  /* ---------- Receipt as a picture, sent straight to the parent's WhatsApp chat ---------- */
   function rcPicture(){
-    var btn = $("fr-btnPrint"), old = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = ico("hourglass") + " Please wait...";
-    function done(){ btn.disabled = false; btn.innerHTML = old; }
-    var fonts = (document.fonts && document.fonts.load)
-      ? Promise.race([Promise.all(["400 22px 'Noto Nastaliq Urdu'", "800 20px Inter", "500 18px Inter"].map(function(f){ return document.fonts.load(f, "\u0627"); })), new Promise(function(r){ setTimeout(r, 1200); })])
-      : Promise.resolve();
-    fonts.then(function(){
-      var cv = rcDraw();
-      cv.toBlob(function(blob){
-        done();
-        if(!blob){ alert("Could not make the picture. Please try again."); return; }
-        var nm = ("Fee-Receipt-" + ($("fr-studentName").value.trim() || "Student") + ($("fr-receiptNo").value.trim() ? "-" + $("fr-receiptNo").value.trim() : "")).replace(/[\\\/:*?"<>|]/g, "-").replace(/\s+/g, "_") + ".jpg";
-        if(rcLast && rcLast.url) URL.revokeObjectURL(rcLast.url);
-        var file = null; try{ file = new File([blob], nm, {type:"image/jpeg"}); }catch(e){}
-        rcLast = {blob:blob, file:file, name:nm, url:URL.createObjectURL(blob)};
-        if(file && navigator.canShare && navigator.canShare({files:[file]})){
-          navigator.share({files:[file], title:nm}).catch(function(err){ if(!err || err.name !== "AbortError") rcShowPreview(); });
-        } else rcShowPreview();
-      }, "image/jpeg", 0.95);
-    }).catch(function(){ done(); alert("Could not make the picture. Please try again."); });
+    var nm = $("fr-studentName").value.trim(), rno = ($("fr-receiptNo").value || "").trim();
+    PPHSPic.run({
+      button: $("fr-btnPrint"),
+      phone: $("fr-guardianPhone").value,
+      base: "Fee-Receipt-" + (nm || "Student") + (rno ? "-" + rno : ""),
+      build: function(){
+        var feeState = getFeeState(), totals = calcTotals(feeState), rows = [];
+        FEE_TYPES.forEach(function(f){
+          if(feeState[f.id].checked){
+            var suffix = (f.id === "monthly" && $("fr-period").value) ? " \u2014 " + $("fr-period").value : "";
+            rows.push([f.label + suffix, "Rs. " + (feeState[f.id].amount || 0)]);
+          }
+        });
+        if(!rows.length) rows.push(["No fee type selected", ""]);
+        return PPHSPic.card({
+          theme: PPHSPic.themes.green, school: "PPHS BALAMBAT", sub: "FEE PAYMENT RECEIPT",
+          badge: ["RECEIPT NO.", ($("fr-receiptNo").value || "").trim()],
+          student: $("fr-studentName").value.trim(),
+          boxes: [["CLASS", $("fr-studentClass").value.trim()], ["DATE", formatDate($("fr-date").value)]],
+          rowsTitle: "FEE BREAKDOWN", rows: rows,
+          totalLabel: "TOTAL RECEIVED", total: "Rs. " + totals.grand, pill: "\u2713 PAID",
+          extra: totals.arrears > 0 ? ["Arrears (\u0628\u0642\u0627\u06CC\u0627 \u062C\u0627\u062A)", "Rs. " + totals.arrears] : null,
+          message: $("fr-message").value || "",
+          footer: "Thank you  \u2022  PPHS BALAMBAT"
+        });
+      }
+    });
   }
-
   function buildWaMessage() {
     var feeState = getFeeState();
     var totals = calcTotals(feeState);
@@ -6395,6 +6249,41 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
 اکاؤنٹنٹ
 پنجکوڑہ پبلک ہائی سکول`;
   }
+  function monthTextEn(){
+    const a=monthFrom.value, b=monthTo.value, y1=+yearSel.value, y2=+yearTo.value, N=i=>MONTHS_EN[i];
+    if(monthMode.value==="range"){
+      if(a!==""&&b!==""&&(a!==b||y1!==y2)) return y1===y2 ? N(+a)+" - "+N(+b)+" "+y1 : N(+a)+" "+y1+" - "+N(+b)+" "+y2;
+      if(a!=="")return N(+a)+" "+y1;
+      if(b!=="")return N(+b)+" "+y2;
+      return "";
+    }
+    return a!==""?N(+a)+" "+y1:"";
+  }
+  function picture(){
+    const student=val("fm-student");
+    PPHSPic.run({
+      button:document.getElementById("fm-btnPic"),
+      phone:val("fm-phone"),
+      base:"Fee-Reminder-"+(student||"Student"),
+      build:function(){
+        const rows=[];let total=0;
+        [["Previous Dues","fm-previous"],["Current Fee","fm-current"],["Promotion Fee","fm-promotion"],["Admission Fee","fm-admission"]].forEach(function(d){
+          const n=amount(d[1]); if(n){rows.push([d[0],"Rs. "+fmt(n)]);total+=n;}
+        });
+        return PPHSPic.card({
+          theme:PPHSPic.themes.orange, school:"PPHS BALAMBAT", sub:"FEE REMINDER",
+          badge:["DATE", new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})],
+          student:student,
+          boxes:[["CLASS",val("fm-className")],["FEE FOR",monthTextEn()]],
+          rowsTitle:"FEE DUE", rows:rows,
+          totalLabel:"TOTAL PAYABLE", total:"Rs. "+fmt(total), pill:"PENDING",
+          extra:null,
+          message:"براہِ کرم اپنی سہولت کے مطابق اپنے بچے کی فیس جلد از جلد جمع کروا دیں، تاکہ فیس کا ریکارڈ بروقت مکمل کیا جا سکے۔\nآپ کے تعاون اور بروقت ادائیگی کا تہہ دل سے شکریہ۔\nاکاؤنٹنٹ\nپنجکوڑہ پبلک ہائی سکول",
+          footer:"Please pay at the earliest  \u2022  PPHS BALAMBAT"
+        });
+      }
+    });
+  }
   function normalizedPhone(){let p=val("fm-phone").replace(/\D/g,"");if(p.startsWith("0"))p="92"+p.slice(1);return p}
   function sendWhatsApp(){const p=normalizedPhone();if(!p){showFieldError("fm-phone","Please enter the mobile number.");return}window.open("https://wa.me/"+p+"?text="+encodeURIComponent(buildMessage(true)),"_blank")}
   function sendSMS(){let p=val("fm-phone").replace(/[^\d+]/g,"");if(!p){showFieldError("fm-phone","Please enter the mobile number.");return}window.open("sms:"+p+"?body="+encodeURIComponent(buildMessage(false)),"_self")}
@@ -6424,6 +6313,7 @@ ${rows.map(([l,n])=>l+": "+fmt(n)+" روپے").join("\n")}
   window.fmTogglePreview=togglePreview;
   window.fmSendWhatsApp=sendWhatsApp;
   window.fmSendSMS=sendSMS;
+  window.fmPicture=picture;
   window.fmResetForm=resetForm;
   window.fmCopyMessage=copyMessage;
 })();
@@ -10260,7 +10150,7 @@ ov.addEventListener("click",function(e){
     if(a === "call"){ location.href = "tel:+" + wa; return; }
     close();
     if(a === "receipt"){
-      setVal("fr-studentClass", s.cls); setVal("fr-studentName", s.name);
+      setVal("fr-studentClass", s.cls); setVal("fr-studentName", s.name); setVal("fr-guardianPhone", s.phone || "");
       tryTab("receipt");
     } else if(a === "reminder"){
       setVal("fm-student", s.name); setVal("fm-className", s.cls); setVal("fm-phone", s.phone || "");
@@ -10276,6 +10166,234 @@ ov.addEventListener("click",function(e){
     ov.classList.add("on");
     setTimeout(function(){ inp.focus(); }, 80);
   };
+})();
+</script>
+<div id="pic-go" hidden>
+  <div class="box">
+    <b>Picture copied &#10003;</b>
+    <p>WhatsApp will open this parent's chat.<br>Tap the message box, choose <b>Paste</b>, then press Send.</p>
+    <p class="ur">Tasveer copy ho gayi. WhatsApp chat khulegi: message box par tap karke <b>Paste</b> dabayein, phir Send.</p>
+    <div class="row"><button type="button" id="pic-goNo">Cancel</button><button type="button" class="go" id="pic-goYes">Open WhatsApp</button></div>
+  </div>
+</div>
+<script>
+/* ---------- Picture cards (Fee Receipt / Fee Reminder) and sending them ---------- */
+window.PPHSPic = (function(){
+  var FONT = "Inter, Outfit, 'Segoe UI', Arial, sans-serif", UR = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
+  var logo = null, last = null, goNum = "";
+  (function(){ var im = new Image(); im.onload = function(){ logo = im; }; im.src = "./icons/icon-192.png"; })();
+
+  function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function fit(c, t, maxW){
+    t = String(t == null ? "" : t);
+    if(c.measureText(t).width <= maxW) return t;
+    while(t.length > 1 && c.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1);
+    return t + "\u2026";
+  }
+  function wrap(c, text, maxW){
+    var out = [];
+    String(text || "").split("\n").forEach(function(par){
+      par = par.trim(); if(!par) return;
+      var cur = "";
+      par.split(/\s+/).forEach(function(w){
+        var t = cur ? cur + " " + w : w;
+        if(c.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
+      });
+      if(cur) out.push(cur);
+    });
+    return out;
+  }
+  function waNumber(p){
+    var d = String(p || "").replace(/\D/g, "");
+    if(!d) return "";
+    if(d.indexOf("00") === 0) d = d.slice(2);
+    if(d.charAt(0) === "0") d = "92" + d.slice(1);
+    else if(d.length === 10 && d.charAt(0) === "3") d = "92" + d;
+    return d;
+  }
+
+  /* ---- the picture ---- */
+  function card(o){
+    var T = o.theme, W = 720, S = 2, L = 58, R = 662, CX = 24, CW = 672;
+    var tmp = document.createElement("canvas").getContext("2d");
+    tmp.font = "400 22px " + UR;
+    var msgLines = wrap(tmp, o.message, R - L - 36);
+    var rows = o.rows && o.rows.length ? o.rows : [["\u2014", ""]];
+
+    function paint(c, H){
+      c.textBaseline = "alphabetic"; c.textAlign = "left";
+      var bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, T.bg1); bg.addColorStop(1, T.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      c.save(); c.shadowColor = T.shadow; c.shadowBlur = 28; c.shadowOffsetY = 10;
+      rr(c, CX, 24, CW, H - 48, 30); c.fillStyle = "#fff"; c.fill(); c.restore();
+      c.save(); rr(c, CX, 24, CW, H - 48, 30); c.clip();
+
+      /* header */
+      var hg = c.createLinearGradient(CX, 24, CX + CW, 190); hg.addColorStop(0, T.a); hg.addColorStop(1, T.b);
+      c.fillStyle = hg; c.fillRect(CX, 24, CW, 168);
+      c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.arc(CX + CW - 30, 40, 110, 0, 7); c.fill();
+      c.beginPath(); c.arc(CX + 70, 200, 80, 0, 7); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(L + 36, 104, 40, 0, 7); c.fill();
+      if(logo){ c.save(); c.beginPath(); c.arc(L + 36, 104, 35, 0, 7); c.clip(); c.drawImage(logo, L + 1, 69, 70, 70); c.restore(); }
+      else { c.fillStyle = T.dark; c.font = "800 34px " + FONT; c.textAlign = "center"; c.fillText("P", L + 36, 116); c.textAlign = "left"; }
+      c.fillStyle = "#fff"; c.font = "800 27px " + FONT; c.fillText(o.school, L + 92, 98);
+      c.fillStyle = "rgba(255,255,255,.82)"; c.font = "700 13px " + FONT; c.fillText(o.sub, L + 92, 124);
+      rr(c, R - 168, 58, 168, 78, 18); c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
+      c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.5; c.stroke();
+      c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 11px " + FONT; c.fillText(o.badge[0], R - 84, 82);
+      c.fillStyle = "#fff"; var bs = 26, bt = o.badge[1] || "\u2014";
+      c.font = "800 " + bs + "px " + FONT; while(c.measureText(bt).width > 148 && bs > 14){ bs--; c.font = "800 " + bs + "px " + FONT; }
+      c.fillText(fit(c, bt, 150), R - 84, 118);
+      c.textAlign = "left";
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(CX, 176); c.bezierCurveTo(CX + 200, 150, CX + 420, 206, CX + CW, 170); c.lineTo(CX + CW, 200); c.lineTo(CX, 200); c.closePath(); c.fill();
+
+      /* student + boxes */
+      var y = 232;
+      c.fillStyle = T.label; c.font = "700 11px " + FONT; c.fillText("STUDENT", L, y);
+      c.fillStyle = T.ink; c.font = "800 27px " + FONT; c.fillText(fit(c, o.student || "\u2014", R - L), L, y + 34);
+      y += 58;
+      function box(label, value, x, w){
+        rr(c, x, y, w, 64, 16); c.fillStyle = T.tint; c.fill();
+        c.fillStyle = T.label; c.font = "700 11px " + FONT; c.fillText(label, x + 18, y + 24);
+        c.fillStyle = T.ink; c.font = "700 20px " + FONT; c.fillText(fit(c, value || "\u2014", w - 36), x + 18, y + 49);
+      }
+      box(o.boxes[0][0], o.boxes[0][1], L, 292);
+      box(o.boxes[1][0], o.boxes[1][1], L + 312, 292);
+      y += 64;
+      if(o.wide){
+        y += 12;
+        rr(c, L, y, R - L, 64, 16); c.fillStyle = T.tint; c.fill();
+        c.fillStyle = T.label; c.font = "700 11px " + FONT; c.fillText(o.wide[0], L + 18, y + 24);
+        c.fillStyle = T.ink; c.font = "700 20px " + FONT; c.fillText(fit(c, o.wide[1] || "\u2014", R - L - 36), L + 18, y + 49);
+        y += 64;
+      }
+      y += 38;
+
+      /* breakdown */
+      c.fillStyle = T.dark; c.font = "800 12px " + FONT; c.fillText(o.rowsTitle, L, y);
+      c.fillStyle = T.line; c.fillRect(L + 124, y - 4, R - L - 124, 1.5);
+      y += 16;
+      rows.forEach(function(r, i){
+        if(i % 2 === 0){ rr(c, L - 10, y, R - L + 20, 46, 12); c.fillStyle = T.row; c.fill(); }
+        c.fillStyle = T.dot; c.beginPath(); c.arc(L + 6, y + 23, 4, 0, 7); c.fill();
+        c.fillStyle = T.ink; c.font = "600 17px " + FONT; c.fillText(fit(c, r[0], 420), L + 22, y + 29);
+        c.textAlign = "right"; c.font = "800 18px " + FONT; c.fillText(r[1], R, y + 29); c.textAlign = "left";
+        y += 46;
+      });
+      y += 16;
+      /* total */
+      var tg = c.createLinearGradient(L, y, R, y + 84); tg.addColorStop(0, T.a); tg.addColorStop(1, T.b);
+      c.save(); c.shadowColor = T.shadow; c.shadowBlur = 16; c.shadowOffsetY = 6;
+      rr(c, L - 10, y, R - L + 20, 84, 22); c.fillStyle = tg; c.fill(); c.restore();
+      c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 12px " + FONT; c.fillText(o.totalLabel, L + 14, y + 33);
+      c.font = "800 12px " + FONT; var pw = c.measureText(o.pill).width + 24;
+      rr(c, L + 14, y + 44, pw, 24, 12); c.fillStyle = "rgba(255,255,255,.22)"; c.fill();
+      c.fillStyle = "#fff"; c.fillText(o.pill, L + 26, y + 61);
+      c.textAlign = "right"; c.font = "800 38px " + FONT; c.fillText(o.total, R - 6, y + 56); c.textAlign = "left";
+      y += 84;
+      if(o.extra){
+        y += 12;
+        rr(c, L - 10, y, R - L + 20, 54, 16); c.fillStyle = "#fff3e3"; c.fill();
+        c.strokeStyle = "#f6cf9b"; c.lineWidth = 1.5; c.stroke();
+        c.fillStyle = "#b45309"; c.font = "800 15px " + FONT; c.fillText(o.extra[0], L + 8, y + 33);
+        c.textAlign = "right"; c.font = "800 22px " + FONT; c.fillText(o.extra[1], R - 2, y + 35); c.textAlign = "left";
+        y += 54;
+      }
+      if(msgLines.length){
+        y += 20;
+        var mh = 26 + msgLines.length * 46;
+        rr(c, L - 10, y, R - L + 20, mh, 20); c.fillStyle = T.soft; c.fill();
+        c.fillStyle = T.ink; c.font = "400 22px " + UR; c.textAlign = "right";
+        try{ c.direction = "rtl"; }catch(e){}
+        msgLines.forEach(function(l, i){ c.fillText(l, R - 8, y + 44 + i * 46); });
+        try{ c.direction = "ltr"; }catch(e){}
+        c.textAlign = "left";
+        y += mh;
+      }
+      y += 26;
+      c.setLineDash([6, 6]); c.strokeStyle = "rgba(28,37,54,.2)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]);
+      c.textAlign = "center"; c.fillStyle = T.label; c.font = "600 13px " + FONT; c.fillText(o.footer, W / 2, y + 28); c.textAlign = "left";
+      var endY = y + 48;
+      var fg = c.createLinearGradient(CX, 0, CX + CW, 0); fg.addColorStop(0, T.a); fg.addColorStop(1, T.b);
+      c.fillStyle = fg; c.fillRect(CX, endY, CW, 16);
+      c.restore();
+      return endY + 16 + 24;
+    }
+    var H = paint(document.createElement("canvas").getContext("2d"), 3000);
+    var cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
+    var c = cv.getContext("2d"); c.scale(S, S); paint(c, H);
+    return cv;
+  }
+
+  /* ---- sending ---- */
+  function download(){
+    var a = document.createElement("a"); a.href = last.url; a.download = last.name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function preview(){
+    var pv = document.getElementById("pic-pv");
+    if(!pv){
+      pv = document.createElement("div"); pv.id = "pic-pv";
+      pv.innerHTML = '<div class="imgs"><img id="pic-pvImg" alt="Picture"></div><div class="bar"><button type="button" class="go" id="pic-pvShare">Share</button><button type="button" id="pic-pvSave">Save</button><button type="button" id="pic-pvClose">Close</button></div>';
+      document.body.appendChild(pv);
+      document.getElementById("pic-pvClose").addEventListener("click", function(){ pv.classList.remove("on"); });
+      document.getElementById("pic-pvSave").addEventListener("click", download);
+      document.getElementById("pic-pvShare").addEventListener("click", function(){
+        if(last.file && navigator.canShare && navigator.canShare({files:[last.file]})) navigator.share({files:[last.file], title:last.name}).catch(function(){});
+        else download();
+      });
+    }
+    document.getElementById("pic-pvImg").src = last.url;
+    pv.classList.add("on");
+  }
+  function shareFlow(cv, base){
+    cv.toBlob(function(blob){
+      if(!blob){ alert("Could not make the picture. Please try again."); return; }
+      var nm = String(base || "Picture").replace(/[\\\/:*?"<>|]/g, "-").replace(/\s+/g, "_") + ".jpg";
+      if(last && last.url) URL.revokeObjectURL(last.url);
+      var file = null; try{ file = new File([blob], nm, {type:"image/jpeg"}); }catch(e){}
+      last = {file:file, name:nm, url:URL.createObjectURL(blob)};
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file], title:nm}).catch(function(err){ if(!err || err.name !== "AbortError") preview(); });
+      } else preview();
+    }, "image/jpeg", 0.95);
+  }
+  function showGo(num){
+    goNum = num;
+    var g = document.getElementById("pic-go"); g.hidden = false;
+  }
+  document.getElementById("pic-goNo").addEventListener("click", function(){ document.getElementById("pic-go").hidden = true; });
+  document.getElementById("pic-goYes").addEventListener("click", function(){
+    document.getElementById("pic-go").hidden = true;
+    window.open("https://wa.me/" + goNum, "_blank");
+  });
+
+  /* o: {build:function()->canvas, phone, base, button} */
+  function run(o){
+    var btn = o.button, old = btn ? btn.innerHTML : "";
+    if(btn){ btn.disabled = true; btn.innerHTML = ico("hourglass") + " Please wait..."; }
+    function done(){ if(btn){ btn.disabled = false; btn.innerHTML = old; } }
+    var fonts = (document.fonts && document.fonts.load)
+      ? Promise.race([Promise.all(["400 22px 'Noto Nastaliq Urdu'", "800 20px Inter", "500 18px Inter"].map(function(f){ return document.fonts.load(f, "\u0627"); })), new Promise(function(r){ setTimeout(r, 1200); })])
+      : Promise.resolve();
+    var cvP = fonts.then(function(){ return o.build(); });
+    var num = waNumber(o.phone);
+    if(num && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      /* copy the picture, then open this parent's chat: Paste + Send */
+      var pngP = cvP.then(function(cv){ return new Promise(function(res){ cv.toBlob(res, "image/png"); }); });
+      try{
+        navigator.clipboard.write([new ClipboardItem({"image/png": pngP})]).then(function(){ done(); showGo(num); })
+          .catch(function(){ done(); cvP.then(function(cv){ shareFlow(cv, o.base); }); });
+        return;
+      }catch(e){}
+    }
+    cvP.then(function(cv){ done(); shareFlow(cv, o.base); }).catch(function(){ done(); alert("Could not make the picture. Please try again."); });
+  }
+  var themes = {
+    green:  {bg1:"#dff2ea", bg2:"#f1f9f5", shadow:"rgba(7,102,83,.22)", a:"#055e49", b:"#14b087", dark:"#076653", label:"#5a7a6c", ink:"#0c2b22", tint:"#f1f8f5", row:"#f4faf7", line:"rgba(7,102,83,.18)", dot:"#0fa57f", soft:"#eef8f3"},
+    orange: {bg1:"#fde9d3", bg2:"#fff6ec", shadow:"rgba(194,65,12,.22)", a:"#b23c0c", b:"#f59e0b", dark:"#b45309", label:"#8a6a4a", ink:"#2b1a0c", tint:"#fff5e8", row:"#fff8ef", line:"rgba(180,83,9,.2)", dot:"#f59e0b", soft:"#fff3e2"}
+  };
+  return {card:card, run:run, waNumber:waNumber, themes:themes};
 })();
 </script>
 <script>
